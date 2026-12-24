@@ -84,7 +84,7 @@ export function BookingPillBar({
     ''
 
   const formattedDate = selectedDate
-    ? format(selectedDate, 'd MMM yyyy', { locale })
+    ? format(selectedDate, 'd MMMM yyyy', { locale })
     : datePlaceholder
 
   const formattedGuests = `${couverts} ${couverts > 1 ? guestPlural : guestSingular}`
@@ -118,7 +118,7 @@ export function BookingPillBar({
           {/* Segment 1 : Expérience */}
           {showExperience && (
             <>
-              <div className="relative flex-[1.25] h-full flex items-center">
+              <div className="relative flex-[1.2] h-full flex items-center min-w-0">
                 <button
                   type="button"
                   aria-expanded={openKey === 'experience'}
@@ -173,8 +173,15 @@ export function BookingPillBar({
             </>
           )}
 
-          {/* Segment 2 : Date (Calendrier Shadcn) */}
-          <div className="relative flex-[1.05] h-full flex items-center">
+          {/* Segment 2 : Date (Calendrier Shadcn — même largeur exacte que la case Date) */}
+          <div
+            className={cn(
+              'relative h-full flex items-center min-w-0',
+              showExperience
+                ? 'flex-[1.35] lg:flex-none lg:w-[278px] lg:shrink-0'
+                : 'flex-[1.25]'
+            )}
+          >
             <button
               type="button"
               aria-expanded={openKey === 'date'}
@@ -199,7 +206,7 @@ export function BookingPillBar({
                 <motion.div
                   {...drawerMotion}
                   className={cn(
-                    'absolute top-1/2 z-10 w-max rounded-b-[16px] border border-[#e2e1dd] bg-white pt-10 pb-3.5 px-3.5 shadow-[0_16px_38px_rgba(20,18,16,0.13)]',
+                    'absolute top-1/2 z-10 w-full min-w-[278px] rounded-b-[16px] border border-[#e2e1dd] bg-white pt-10 pb-3.5 px-3 shadow-[0_16px_38px_rgba(20,18,16,0.13)]',
                     showExperience ? 'start-0' : '-start-1.5'
                   )}
                 >
@@ -225,7 +232,7 @@ export function BookingPillBar({
           <div className="relative z-30 w-px h-6 bg-[#e2e1dd] shrink-0" />
 
           {/* Segment 3 : Service / Heure (Time) */}
-          <div className="relative flex-[0.85] h-full flex items-center">
+          <div className="relative flex-[0.72] h-full flex items-center min-w-0">
             <button
               type="button"
               aria-expanded={openKey === 'time'}
@@ -278,7 +285,7 @@ export function BookingPillBar({
           <div className="relative z-30 w-px h-6 bg-[#e2e1dd] shrink-0" />
 
           {/* Segment 4 : Couverts */}
-          <div className="relative flex-[0.95] h-full flex items-center">
+          <div className="relative flex-[0.95] h-full flex items-center min-w-0">
             <button
               type="button"
               aria-expanded={openKey === 'guests'}

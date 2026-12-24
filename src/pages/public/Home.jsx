@@ -245,7 +245,7 @@ export default function Home() {
               initial={{ opacity: 0, y: 32 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.85, delay: 0.32, ease: EASE_LUXURY }}
-              className="max-w-[940px] mx-auto"
+              className="max-w-[990px] mx-auto"
             >
               <BookingPillBar
                 experience={experience}

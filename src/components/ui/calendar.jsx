@@ -19,8 +19,8 @@ export function Calendar({
       showOutsideDays={showOutsideDays}
       className={cn('p-1 select-none font-modern', className)}
       classNames={{
-        months: 'relative flex flex-col sm:flex-row gap-4',
-        month: 'space-y-3',
+        months: 'relative w-full flex flex-col sm:flex-row gap-4',
+        month: 'w-full space-y-3',
         month_caption: 'flex h-9 items-center justify-center px-9',
         caption_label: 'font-editorial text-xl font-medium capitalize text-[#141413] leading-none whitespace-nowrap',
         nav: 'absolute inset-x-0 top-0 h-9 flex items-center justify-between pointer-events-none z-10',
@@ -31,7 +31,7 @@ export function Calendar({
         month_grid: 'w-full border-collapse',
         weekdays: 'grid grid-cols-7 mb-1',
         weekday:
-          'w-9 h-8 flex items-center justify-center text-[10px] font-semibold uppercase tracking-wider text-[#6e6a65]',
+          'w-full h-8 flex items-center justify-center text-[10px] font-semibold uppercase tracking-wider text-[#6e6a65]',
         weeks: 'space-y-1',
         week: 'grid grid-cols-7',
         day: 'p-0 flex items-center justify-center',
