@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
 import {
+  AlertTriangle,
   CalendarDays,
   Check,
   ChevronLeft,
@@ -13,16 +14,26 @@ import {
   Plus,
   RefreshCw,
   RotateCcw,
+  Trash2,
   Users,
   X,
 } from 'lucide-react'
 import AdminLayout from '../../components/layout/AdminLayout'
 import pb from '../../lib/pocketbase'
+import { useAuth } from '../../hooks/useAuth'
 import { useReservationContext } from '../../context/ReservationContext'
 import { Button } from '../../components/ui/button'
 import { Badge } from '../../components/ui/badge'
 import { Card } from '../../components/ui/card'
 import { Tabs, TabsList, TabsTrigger } from '../../components/ui/tabs'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '../../components/ui/dialog'
 import {
   Select,
   SelectContent,
@@ -84,7 +95,14 @@ function formatDateLong(ymd) {
 }
 
 // ── Vue Calendrier ────────────────────────────────────
-function VueCalendrier({ reservations, onChangerStatut, tables, onAssignerTable }) {
+function VueCalendrier({
+  reservations,
+  onChangerStatut,
+  onDemanderSuppression,
+  canDelete,
+  tables,
+  onAssignerTable,
+}) {
   const today = new Date()
   const [annee, setAnnee]           = useState(today.getFullYear())
   const [mois, setMois]             = useState(today.getMonth())
@@ -259,7 +277,7 @@ function VueCalendrier({ reservations, onChangerStatut, tables, onAssignerTable 
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: 16 }}
             transition={{ duration: 0.3, ease: EASE_LUXURY }}
-            className="w-full lg:w-[360px] shrink-0"
+            className="w-full lg:w-[416px] shrink-0"
           >
             <Card className="p-6">
               <div className="flex justify-between items-start gap-3 pb-5 mb-5 border-b border-black/[0.06]">
@@ -365,7 +383,7 @@ function VueCalendrier({ reservations, onChangerStatut, tables, onAssignerTable 
                         )}
 
                         {/* Actions rapides */}
-                        <div className="flex items-center gap-2 mt-3.5 pt-3 border-t border-black/[0.06]">
+                        <div className="flex items-center gap-1.5 mt-3.5 pt-3 border-t border-black/[0.06]">
                           {r.statut === 'en_attente' && (
                             <>
                               <Button
@@ -373,21 +391,22 @@ function VueCalendrier({ reservations, onChangerStatut, tables, onAssignerTable 
                                 size="sm"
                                 disabled={processing === r.id}
                                 onClick={() => handleStatut(r.id, 'confirmee')}
-                                className="flex-1 h-8 text-[10px]"
+                                className="flex-1 h-8 px-2 gap-1 text-[9.5px] tracking-[0.05em]"
                               >
-                                <Check className="w-3.5 h-3.5" />
+                                <Check className="w-3.5 h-3.5 shrink-0" />
                                 {processing === r.id ? '…' : 'Confirmer'}
                               </Button>
                               <Button
                                 type="button"
                                 variant="outline"
-                                size="iconSm"
+                                size="sm"
                                 disabled={processing === r.id}
                                 onClick={() => handleStatut(r.id, 'annulee')}
-                                className="h-8 w-8 hover:text-red-600 hover:border-red-200"
-                                title="Annuler"
+                                className="flex-1 h-8 px-2 gap-1 text-[9.5px] tracking-[0.05em] hover:text-amber-700 hover:border-amber-300 hover:bg-amber-50/60"
+                                title="Annuler la réservation"
                               >
-                                <X className="w-3.5 h-3.5" />
+                                <X className="w-3.5 h-3.5 shrink-0" />
+                                Annuler
                               </Button>
                             </>
                           )}
@@ -399,35 +418,64 @@ function VueCalendrier({ reservations, onChangerStatut, tables, onAssignerTable 
                                 size="sm"
                                 disabled={processing === r.id}
                                 onClick={() => handleStatut(r.id, 'en_attente')}
-                                className="flex-1 h-8 text-[10px]"
+                                className="flex-1 h-8 px-2 gap-1 text-[9.5px] tracking-[0.05em]"
+                                title="Remettre en attente"
                               >
-                                <RotateCcw className="w-3 h-3" />
+                                <RotateCcw className="w-3 h-3 shrink-0" />
                                 En attente
+                              </Button>
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                disabled={processing === r.id}
+                                onClick={() => handleStatut(r.id, 'annulee')}
+                                className="flex-1 h-8 px-2 gap-1 text-[9.5px] tracking-[0.05em] hover:text-amber-700 hover:border-amber-300 hover:bg-amber-50/60"
+                                title="Annuler la réservation"
+                              >
+                                <X className="w-3.5 h-3.5 shrink-0" />
+                                Annuler
+                              </Button>
+                            </>
+                          )}
+                          {r.statut === 'annulee' && (
+                            <>
+                              <Button
+                                type="button"
+                                size="sm"
+                                disabled={processing === r.id}
+                                onClick={() => handleStatut(r.id, 'confirmee')}
+                                className="flex-1 h-8 px-2 gap-1 text-[9.5px] tracking-[0.05em]"
+                              >
+                                <Check className="w-3.5 h-3.5 shrink-0" />
+                                {processing === r.id ? '…' : 'Confirmer'}
                               </Button>
                               <Button
                                 type="button"
                                 variant="outline"
                                 size="iconSm"
                                 disabled={processing === r.id}
-                                onClick={() => handleStatut(r.id, 'annulee')}
-                                className="h-8 w-8 hover:text-red-600 hover:border-red-200"
-                                title="Annuler"
+                                onClick={() => handleStatut(r.id, 'en_attente')}
+                                className="h-8 w-8 shrink-0"
+                                title="Remettre en attente"
+                                aria-label="Remettre en attente"
                               >
-                                <X className="w-3.5 h-3.5" />
+                                <RotateCcw className="w-3.5 h-3.5" />
                               </Button>
                             </>
                           )}
-                          {r.statut === 'annulee' && (
+                          {canDelete && (
                             <Button
                               type="button"
                               variant="outline"
                               size="sm"
                               disabled={processing === r.id}
-                              onClick={() => handleStatut(r.id, 'en_attente')}
-                              className="w-full h-8 text-[10px]"
+                              onClick={() => onDemanderSuppression(r)}
+                              className="flex-1 h-8 px-2 gap-1 text-[9.5px] tracking-[0.05em] border-red-200/80 text-red-600 hover:bg-red-600 hover:text-white hover:border-red-600"
+                              title="Supprimer définitivement"
                             >
-                              <RotateCcw className="w-3 h-3" />
-                              Rétablir
+                              <Trash2 className="w-3.5 h-3.5 shrink-0" />
+                              Supprimer
                             </Button>
                           )}
                         </div>
@@ -445,12 +493,17 @@ function VueCalendrier({ reservations, onChangerStatut, tables, onAssignerTable 
 
 // ── Page principale ───────────────────────────────────
 export default function Reservations() {
-  const [reservations, setReservations] = useState([])
-  const [tables, setTables]             = useState([])
-  const [loading, setLoading]           = useState(true)
-  const [erreur, setErreur]             = useState(false)
-  const [filtre, setFiltre]             = useState('tous')
-  const [vue, setVue]                   = useState('calendrier')
+  const { role } = useAuth()
+  const isAdmin = role === 'admin'
+  const [reservations, setReservations]   = useState([])
+  const [tables, setTables]               = useState([])
+  const [loading, setLoading]             = useState(true)
+  const [erreur, setErreur]               = useState(false)
+  const [filtre, setFiltre]               = useState('tous')
+  const [vue, setVue]                     = useState('calendrier')
+  const [aSupprimer, setASupprimer]       = useState(null)
+  const [deleting, setDeleting]           = useState(false)
+  const [deleteError, setDeleteError]     = useState('')
   const navigate = useNavigate()
   const { rafraichirCount } = useReservationContext()
 
@@ -561,6 +614,50 @@ export default function Reservations() {
       console.error('Erreur assignation table:', e)
     }
   }
+
+  const ouvrirSuppression = (res) => {
+    setDeleteError('')
+    setASupprimer(res)
+  }
+
+  const confirmerSuppression = async () => {
+    if (!aSupprimer || deleting) return
+    setDeleting(true)
+    setDeleteError('')
+    const cible = aSupprimer
+    try {
+      if (cible.table) {
+        try {
+          await pb.collection('tables').update(cible.table, { statut: 'libre' })
+        } catch (tableErr) {
+          console.warn('[Reservations] Impossible de libérer la table liée:', tableErr)
+        }
+      }
+      await pb.collection('reservations').delete(cible.id)
+      setReservations((prev) => prev.filter((r) => r.id !== cible.id))
+      if (cible.table) {
+        try {
+          const tablesData = await pb.collection('tables').getFullList({ sort: 'numero', requestKey: null })
+          setTables(tablesData)
+        } catch (tableErr) {
+          console.error('[Reservations] Erreur refresh tables:', tableErr)
+        }
+      }
+      rafraichirCount()
+      setASupprimer(null)
+    } catch (e) {
+      console.error('Erreur suppression réservation:', e)
+      setDeleteError(
+        e?.status === 403
+          ? 'Action réservée au compte Administrateur.'
+          : 'Impossible de supprimer cette réservation. Veuillez réessayer.'
+      )
+    } finally {
+      setDeleting(false)
+    }
+  }
+
+  const tableCible = aSupprimer?.table ? tables.find((t) => t.id === aSupprimer.table) : null
 
   const filtrees = filtre === 'tous' ? reservations : reservations.filter((r) => r.statut === filtre)
 
@@ -693,6 +790,8 @@ export default function Reservations() {
         <VueCalendrier
           reservations={reservations}
           onChangerStatut={changerStatut}
+          onDemanderSuppression={ouvrirSuppression}
+          canDelete={isAdmin}
           tables={tables}
           onAssignerTable={assignerTable}
         />
@@ -783,28 +882,29 @@ export default function Reservations() {
                             {STATUT_LABELS[r.statut]}
                           </span>
                         </td>
-                        <td className="px-6 py-5 text-right">
-                          <div className="inline-flex items-center justify-end gap-2">
+                        <td className="px-6 py-5 text-right whitespace-nowrap">
+                          <div className="inline-flex items-center justify-end gap-1.5">
                             {r.statut === 'en_attente' && (
                               <>
                                 <Button
                                   type="button"
                                   size="sm"
                                   onClick={() => changerStatut(r.id, 'confirmee')}
-                                  className="h-8 px-3.5 text-[10px]"
+                                  className="h-8 px-3 gap-1 text-[10px] tracking-[0.08em]"
                                 >
-                                  <Check className="w-3.5 h-3.5" />
+                                  <Check className="w-3.5 h-3.5 shrink-0" />
                                   Confirmer
                                 </Button>
                                 <Button
                                   type="button"
                                   variant="outline"
-                                  size="iconSm"
+                                  size="sm"
                                   onClick={() => changerStatut(r.id, 'annulee')}
-                                  className="h-8 w-8 hover:text-red-600 hover:border-red-200"
-                                  title="Annuler"
+                                  className="h-8 px-2.5 gap-1 text-[10px] tracking-[0.08em] hover:text-amber-700 hover:border-amber-300 hover:bg-amber-50/60"
+                                  title="Annuler la réservation"
                                 >
-                                  <X className="w-3.5 h-3.5" />
+                                  <X className="w-3.5 h-3.5 shrink-0" />
+                                  Annuler
                                 </Button>
                               </>
                             )}
@@ -813,35 +913,62 @@ export default function Reservations() {
                                 <Button
                                   type="button"
                                   variant="outline"
-                                  size="iconSm"
+                                  size="sm"
                                   onClick={() => changerStatut(r.id, 'en_attente')}
-                                  className="h-8 w-8"
+                                  className="h-8 px-2.5 gap-1 text-[10px] tracking-[0.08em]"
                                   title="Remettre en attente"
                                 >
-                                  <RotateCcw className="w-3.5 h-3.5" />
+                                  <RotateCcw className="w-3 h-3 shrink-0" />
+                                  En attente
+                                </Button>
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => changerStatut(r.id, 'annulee')}
+                                  className="h-8 px-2.5 gap-1 text-[10px] tracking-[0.08em] hover:text-amber-700 hover:border-amber-300 hover:bg-amber-50/60"
+                                  title="Annuler la réservation"
+                                >
+                                  <X className="w-3.5 h-3.5 shrink-0" />
+                                  Annuler
+                                </Button>
+                              </>
+                            )}
+                            {r.statut === 'annulee' && (
+                              <>
+                                <Button
+                                  type="button"
+                                  size="sm"
+                                  onClick={() => changerStatut(r.id, 'confirmee')}
+                                  className="h-8 px-3 gap-1 text-[10px] tracking-[0.08em]"
+                                >
+                                  <Check className="w-3.5 h-3.5 shrink-0" />
+                                  Confirmer
                                 </Button>
                                 <Button
                                   type="button"
                                   variant="outline"
                                   size="iconSm"
-                                  onClick={() => changerStatut(r.id, 'annulee')}
-                                  className="h-8 w-8 hover:text-red-600 hover:border-red-200"
-                                  title="Annuler"
+                                  onClick={() => changerStatut(r.id, 'en_attente')}
+                                  className="h-8 w-8"
+                                  title="Remettre en attente"
+                                  aria-label="Remettre en attente"
                                 >
-                                  <X className="w-3.5 h-3.5" />
+                                  <RotateCcw className="w-3.5 h-3.5" />
                                 </Button>
                               </>
                             )}
-                            {r.statut === 'annulee' && (
+                            {isAdmin && (
                               <Button
                                 type="button"
                                 variant="outline"
                                 size="sm"
-                                onClick={() => changerStatut(r.id, 'en_attente')}
-                                className="h-8 px-3 text-[10px]"
+                                onClick={() => ouvrirSuppression(r)}
+                                className="h-8 px-2.5 gap-1 text-[10px] tracking-[0.08em] border-red-200/80 text-red-600 hover:bg-red-600 hover:text-white hover:border-red-600"
+                                title="Supprimer définitivement"
                               >
-                                <RotateCcw className="w-3 h-3" />
-                                Rétablir
+                                <Trash2 className="w-3.5 h-3.5 shrink-0" />
+                                Supprimer
                               </Button>
                             )}
                           </div>
@@ -855,6 +982,92 @@ export default function Reservations() {
           )}
         </div>
       )}
+
+      {/* ── Modale de confirmation de suppression ── */}
+      <Dialog
+        open={Boolean(aSupprimer)}
+        onOpenChange={(open) => {
+          if (!open && !deleting) {
+            setASupprimer(null)
+            setDeleteError('')
+          }
+        }}
+      >
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <div className="w-11 h-11 rounded-2xl bg-red-50 border border-red-200/70 text-red-600 flex items-center justify-center mb-3">
+              <AlertTriangle className="w-5 h-5" />
+            </div>
+            <DialogTitle>Supprimer la réservation ?</DialogTitle>
+            <DialogDescription className="text-sm leading-relaxed pt-1">
+              Cette action est définitive. La réservation sera supprimée de la base de données et ne pourra plus être restaurée.
+            </DialogDescription>
+          </DialogHeader>
+
+          {aSupprimer && (
+            <div className="rounded-2xl bg-[#faf9f7] border border-black/[0.07] p-4 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-semibold text-sm text-[#141413] truncate">
+                  {aSupprimer.nom}
+                </span>
+                <span className={`inline-flex rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider shrink-0 ${STATUT_BADGE[aSupprimer.statut]}`}>
+                  {STATUT_LABELS[aSupprimer.statut]}
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#6e6a65]">
+                <span className="inline-flex items-center gap-1">
+                  <CalendarDays className="w-3.5 h-3.5 text-[#845325]" />
+                  {formatDate(aSupprimer.date)}
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <Clock className="w-3.5 h-3.5 text-[#845325]" />
+                  {aSupprimer.heure}
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <Users className="w-3.5 h-3.5 text-[#845325]" />
+                  {aSupprimer.nb_personnes} pers.
+                </span>
+              </div>
+              {aSupprimer.table && (
+                <p className="text-[11px] text-[#845325] pt-1 border-t border-black/[0.05]">
+                  {tableCible
+                    ? `La table n°${tableCible.numero} assignée sera automatiquement libérée.`
+                    : 'La table assignée sera automatiquement libérée.'}
+                </p>
+              )}
+            </div>
+          )}
+
+          {deleteError && (
+            <div className="rounded-2xl bg-red-50 border border-red-200 px-4 py-3 text-xs text-red-700">
+              {deleteError}
+            </div>
+          )}
+
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={deleting}
+              onClick={() => {
+                setASupprimer(null)
+                setDeleteError('')
+              }}
+            >
+              Annuler
+            </Button>
+            <Button
+              type="button"
+              disabled={deleting}
+              onClick={confirmerSuppression}
+              className="bg-red-600 text-white hover:bg-red-700 shadow-sm"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              {deleting ? 'Suppression…' : 'Supprimer'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </AdminLayout>
   )
 }
