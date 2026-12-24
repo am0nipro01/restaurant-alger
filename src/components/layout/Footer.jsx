@@ -100,14 +100,13 @@ export default function Footer() {
   const footerRef = useRef(null)
   const bgImgRef = useRef(null)
   const vistaRef = useRef(null)
-  const cardRef = useRef(null)
 
   useEffect(() => {
     if (!footerRef.current) return
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
     const ctx = gsap.context(() => {
-      // 1. Parallaxe profond + léger dézoom cinématique sur l'image gastronomique
+      // 1. Parallaxe profond + léger dézoom cinématique sur l'image gastronomique (réactif sans latence)
       gsap.fromTo(
         bgImgRef.current,
         { yPercent: -16, scale: 1.26 },
@@ -119,7 +118,7 @@ export default function Footer() {
             trigger: footerRef.current,
             start: 'top bottom',
             end: 'bottom bottom',
-            scrub: 1.15,
+            scrub: 0.2,
             invalidateOnRefresh: true,
           },
         }
@@ -128,34 +127,15 @@ export default function Footer() {
       // 2. Contre-parallaxe doux sur le grand titre éditorial supérieur
       gsap.fromTo(
         vistaRef.current,
-        { y: 54, opacity: 0.25 },
+        { y: 36 },
         {
           y: 0,
-          opacity: 1,
           ease: 'none',
           scrollTrigger: {
             trigger: footerRef.current,
             start: 'top 92%',
             end: 'center 62%',
-            scrub: 0.9,
-            invalidateOnRefresh: true,
-          },
-        }
-      )
-
-      // 3. Élévation fluide du panneau verre fumé des liens du footer
-      gsap.fromTo(
-        cardRef.current,
-        { y: 36, opacity: 0.5 },
-        {
-          y: 0,
-          opacity: 1,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: footerRef.current,
-            start: 'top 78%',
-            end: 'bottom bottom',
-            scrub: 0.8,
+            scrub: 0.2,
             invalidateOnRefresh: true,
           },
         }
@@ -230,9 +210,12 @@ export default function Footer() {
           </p>
         </div>
 
-        {/* ── Couche 5 : Bloc verre fumé avec tous les liens & informations du footer ── */}
-        <div ref={cardRef} className="relative z-10 px-4 sm:px-8 md:px-12 pb-8 md:pb-12">
-          <div className="rounded-[24px] md:rounded-[28px] bg-[#141210]/62 backdrop-blur-xl border border-white/[0.11] px-6 sm:px-10 md:px-12 pt-10 pb-8 shadow-[0_20px_50px_rgba(0,0,0,0.35)]">
+        {/* ── Couche 5 : Bloc verre fumé (opacité 1 fixe → backdrop-blur actif dès le 1er pixel du scroll) ── */}
+        <div className="relative z-10 px-4 sm:px-8 md:px-12 pb-8 md:pb-12">
+          <div
+            className="rounded-[24px] md:rounded-[28px] bg-[#141210]/68 backdrop-blur-xl border border-white/[0.11] px-6 sm:px-10 md:px-12 pt-10 pb-8 shadow-[0_20px_50px_rgba(0,0,0,0.35)]"
+            style={{ WebkitBackdropFilter: 'blur(24px)', transform: 'translateZ(0)' }}
+          >
             <div className="grid grid-cols-2 md:grid-cols-12 gap-9 md:gap-8 pb-10">
 
               {/* Col 1 — La Maison */}
