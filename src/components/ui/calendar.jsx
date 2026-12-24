@@ -6,10 +6,16 @@ export function Calendar({
   className,
   classNames,
   showOutsideDays = true,
+  dir,
   ...props
 }) {
+  const isRTL =
+    dir === 'rtl' ||
+    (typeof document !== 'undefined' && document.documentElement.dir === 'rtl')
+
   return (
     <DayPicker
+      dir={isRTL ? 'rtl' : 'ltr'}
       showOutsideDays={showOutsideDays}
       className={cn('p-1 select-none font-modern', className)}
       classNames={{
@@ -41,12 +47,16 @@ export function Calendar({
         ...classNames,
       }}
       components={{
-        Chevron: ({ orientation, ...chevronProps }) =>
-          orientation === 'left' ? (
-            <ChevronLeft className="h-4 w-4 rtl:rotate-180" strokeWidth={1.8} {...chevronProps} />
+        Chevron: ({ orientation }) => {
+          // En LTR : Previous (à gauche) = <, Next (à droite) = >
+          // En RTL : Previous (à droite) = >, Next (à gauche) = <
+          const pointLeft = isRTL ? orientation === 'right' : orientation === 'left'
+          return pointLeft ? (
+            <ChevronLeft className="h-4 w-4" strokeWidth={1.8} />
           ) : (
-            <ChevronRight className="h-4 w-4 rtl:rotate-180" strokeWidth={1.8} {...chevronProps} />
-          ),
+            <ChevronRight className="h-4 w-4" strokeWidth={1.8} />
+          )
+        },
       }}
       {...props}
     />

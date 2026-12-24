@@ -62,6 +62,7 @@ export function DatePicker({
       <PopoverContent align={align} className="w-auto p-3.5">
         <Calendar
           mode="single"
+          dir={(lang || 'fr').startsWith('ar') ? 'rtl' : 'ltr'}
           selected={selected}
           onSelect={handleSelect}
           locale={locale}

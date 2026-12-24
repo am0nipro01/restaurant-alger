@@ -59,6 +59,9 @@ export const MEDIA = {
   contactHero: pexels(2404046, 1800),     // Architecture côtière méditerranéenne au crépuscule
   contactArchi: pexels(3889843, 1200),    // Patio aux arches mauresques et zellige
   contactCourtyard: pexels(1703312, 1600),// Horizons dorés d'Algérie
+
+  // Grand Footer Parallaxe — festin traditionnel algérien en plats de terre cuite & pains chauds
+  footerParallax: pexels(958545, 2200),
 }
 
 // Associe une photo Pexels cohérente à chaque catégorie PocketBase selon son nom

@@ -620,7 +620,7 @@ export default function Home() {
       {/* ══════════════════════════════════════════════════════════════
           6. CARTE LIN DOUX — "Restez informé" (Newsletter + Réseaux)
          ══════════════════════════════════════════════════════════════ */}
-      <RevealSection className="pt-4 pb-20 md:pb-24 px-4 md:px-8">
+      <RevealSection className="pt-4 pb-8 md:pb-12 px-4 md:px-8">
         <div className="max-w-[1380px] mx-auto rounded-[28px] md:rounded-[34px] bg-[#ecece9] px-6 sm:px-12 md:px-20 py-14 md:py-20">
           <div className="text-center max-w-xl mx-auto mb-12">
             <RevealText as="h2" className="font-editorial text-4xl sm:text-5xl text-[#141413] font-normal mb-3">
