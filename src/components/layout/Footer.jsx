@@ -1,89 +1,136 @@
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-
-const NAV_LINKS = [
-  { to: '/', key: 'nav.accueil' },
-  { to: '/menu', key: 'nav.carte' },
-  { to: '/notre-histoire', key: 'nav.histoire' },
-  { to: '/contact', key: 'nav.contact' },
-]
+import { ArrowUpRight, Calendar, LayoutGrid } from 'lucide-react'
+import { useAuth } from '../../hooks/useAuth'
+import { StarburstIcon } from '../motion/MotionPrimitives'
+import { Button } from '../ui/button'
 
 export default function Footer() {
   const { t } = useTranslation()
+  const navigate = useNavigate()
+  const { role, switchRole } = useAuth()
+
+  const handleOpenDashboard = () => {
+    if (role !== 'admin') switchRole('admin')
+    navigate('/admin/reservations')
+  }
 
   return (
-    <footer className="bg-surface border-t border-stone-200 py-24 px-6 md:px-12">
-      <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-16 md:gap-8">
+    <footer className="bg-white border-t border-black/[0.06] pt-16 pb-12 px-4 md:px-8">
+      <div className="max-w-[1380px] mx-auto">
+        <div className="grid grid-cols-2 md:grid-cols-12 gap-10 md:gap-8 pb-14">
 
-        {/* Col 1 — Marque */}
-        <div className="md:col-span-4">
-          <div className="font-headline text-xl tracking-widest text-charcoal mb-8 uppercase font-medium">
-            {/* TODO: remplacer par le nom définitif du restaurant */}
-            ALGIERS GASTRONOMY
-          </div>
-          <p className="font-body text-[12px] text-stone-500 leading-relaxed uppercase tracking-widest max-w-xs font-light">
-            {t('footer.description')}
-          </p>
-        </div>
-
-        {/* Col 2 — Navigation */}
-        <div className="md:col-span-2">
-          <span className="font-label text-[9px] tracking-[0.3em] uppercase text-stone-400 mb-6 block font-bold">
-            {t('footer.nav_titre')}
-          </span>
-          <ul className="space-y-3">
-            {NAV_LINKS.map(({ to, key }) => (
-              <li key={to}>
-                <Link
-                  to={to}
-                  className="font-label text-[11px] tracking-widest uppercase text-stone-500 hover:text-primary transition-colors duration-300"
-                >
-                  {t(key)}
+          {/* Col 1 — La Maison */}
+          <div className="col-span-1 md:col-span-2">
+            <h3 className="font-editorial text-lg font-medium text-[#141413] mb-5">
+              {t('footer.nav_titre')}
+            </h3>
+            <ul className="space-y-2.5 text-[13px] text-[#6e6a65]">
+              <li>
+                <Link to="/" className="hover:text-[#141413] transition-colors">
+                  {t('nav.accueil')}
                 </Link>
               </li>
-            ))}
-          </ul>
-        </div>
+              <li>
+                <Link to="/notre-histoire" className="hover:text-[#141413] transition-colors">
+                  {t('nav.histoire')}
+                </Link>
+              </li>
+              <li>
+                <Link to="/contact" className="hover:text-[#141413] transition-colors">
+                  {t('nav.contact')}
+                </Link>
+              </li>
+              <li>
+                <Link to="/reservation" className="hover:text-[#141413] transition-colors">
+                  {t('nav.reserver')}
+                </Link>
+              </li>
+            </ul>
+          </div>
 
-        {/* Col 3 — Réservation + adresse */}
-        <div className="md:col-span-3">
-          <span className="font-label text-[9px] tracking-[0.3em] uppercase text-stone-400 mb-6 block font-bold">
-            {t('footer.resa_titre')}
-          </span>
-          <p className="font-label text-[11px] tracking-widest uppercase text-stone-500 leading-relaxed mb-2">
-            {/* TODO: adresse définitive non confirmée */}
-            {t('footer.localisation')}
-          </p>
-          <Link
-            to="/reservation"
-            className="inline-block mt-4 bg-primary text-white px-6 py-2.5 font-label text-[9px] tracking-[0.25em] uppercase hover:bg-primary-container transition-all duration-300"
-          >
-            {t('footer.resa_btn')}
-          </Link>
-        </div>
+          {/* Col 2 — La Carte */}
+          <div className="col-span-1 md:col-span-2">
+            <h3 className="font-editorial text-lg font-medium text-[#141413] mb-5">
+              {t('footer.carte_titre')}
+            </h3>
+            <ul className="space-y-2.5 text-[13px] text-[#6e6a65]">
+              <li>
+                <Link to="/menu" className="hover:text-[#141413] transition-colors">
+                  Entrées
+                </Link>
+              </li>
+              <li>
+                <Link to="/menu" className="hover:text-[#141413] transition-colors">
+                  Plats Signatures
+                </Link>
+              </li>
+              <li>
+                <Link to="/menu" className="hover:text-[#141413] transition-colors">
+                  Couscous &amp; Tajines
+                </Link>
+              </li>
+              <li>
+                <Link to="/menu" className="hover:text-[#141413] transition-colors">
+                  Desserts &amp; Thés
+                </Link>
+              </li>
+            </ul>
+          </div>
 
-        {/* Col 4 — Réseaux sociaux */}
-        <div className="md:col-span-3">
-          <span className="font-label text-[9px] tracking-[0.3em] uppercase text-stone-400 mb-6 block font-bold">
-            {t('footer.social_titre')}
-          </span>
-          {/* TODO: liens réseaux sociaux non définis — à activer quand les comptes seront créés */}
-          <div className="flex flex-wrap gap-x-8 gap-y-3">
-            <span className="font-label text-[11px] tracking-widest uppercase text-stone-400">
-              Instagram
-            </span>
-            <span className="font-label text-[11px] tracking-widest uppercase text-stone-400">
-              Facebook
-            </span>
+          {/* Col 3 — Informations */}
+          <div className="col-span-2 md:col-span-4">
+            <h3 className="font-editorial text-lg font-medium text-[#141413] mb-5">
+              {t('footer.infos_titre')}
+            </h3>
+            <ul className="space-y-2.5 text-[13px] text-[#6e6a65]">
+              <li>{t('contact.horaires_jours')} {t('contact.horaires_detail')}</li>
+              <li>{t('contact.horaires_ferme')}</li>
+              <li>{t('contact.adresse')} {t('contact.adresse_ville')}</li>
+              <li>{t('footer.resa_texte')}</li>
+            </ul>
+          </div>
+
+          {/* Col 4 — Actions rapides (style badges sombres de la maquette, adaptés au restaurant) */}
+          <div className="col-span-2 md:col-span-4 flex flex-col md:items-end justify-between gap-4">
+            <div className="flex flex-col sm:flex-row md:flex-col gap-2.5 w-full md:w-auto md:min-w-[220px]">
+              <Button asChild className="justify-between px-5 h-11 rounded-2xl">
+                <Link to="/reservation">
+                  <span className="flex items-center gap-2">
+                    <Calendar className="w-3.5 h-3.5" />
+                    {t('footer.resa_btn')}
+                  </span>
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                </Link>
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={handleOpenDashboard}
+                className="justify-between px-5 h-11 rounded-2xl"
+              >
+                <span className="flex items-center gap-2">
+                  <LayoutGrid className="w-3.5 h-3.5" />
+                  {t('nav.dashboard')}
+                </span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </Button>
+            </div>
           </div>
         </div>
-      </div>
 
-      {/* Copyright */}
-      <div className="max-w-7xl mx-auto mt-24 pt-8 border-t border-stone-200">
-        <span className="font-label text-[9px] tracking-[0.3em] uppercase text-stone-400">
-          {t('footer.droits')}
-        </span>
+        {/* Ligne finale marque & droits */}
+        <div className="pt-8 border-t border-black/[0.06] flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="flex items-center gap-2.5">
+            <StarburstIcon className="w-4 h-4 text-[#c3af9a]" />
+            <span className="font-modern text-[11px] font-semibold tracking-[0.22em] uppercase text-[#141413]">
+              ALGIERS.GASTRONOMY
+            </span>
+          </div>
+          <p className="text-[12px] text-[#6e6a65]">
+            {t('footer.droits')}
+          </p>
+        </div>
       </div>
     </footer>
   )

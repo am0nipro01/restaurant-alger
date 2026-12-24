@@ -1,9 +1,12 @@
 import { useLocation, Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { motion } from 'motion/react'
+import { ArrowRight, Calendar, Clock, MapPin, Users } from 'lucide-react'
 import PublicLayout from '../../components/layout/PublicLayout'
-
-// TODO: remplacer par une vraie photo du restaurant
-const IMG_SALLE = 'https://lh3.googleusercontent.com/aida-public/AB6AXuDuxcrg2nNjrM3SCe2zd1REBIUkWlyQMY1ipKdWE2MeubqUQ7AUWwR7028PvteZh0acz4SeGXeYaigVlE9HR2Fu7PxaIs4UESvK2t-LWgS_JCNMIJoSnSKM0gsFhgxgJRer487eS6EpCt61RblUiUJcI5SK52yjkkBHRnT_cKAo5FaBXR1-t4vNXCXta9yYG9G4bGrGhUvsMMCKSFSdQu5mNMHF3P3TsWGSLZVuhrPtES2autKNY_myC42klQ2fxUM67Ac69zsI18c6'
+import { MEDIA } from '../../lib/media'
+import { Button } from '../../components/ui/button'
+import { Badge } from '../../components/ui/badge'
+import { EASE_LUXURY, RevealSection } from '../../components/motion/MotionPrimitives'
 
 function formaterDate(dateStr, locale = 'fr-FR') {
   if (!dateStr) return dateStr
@@ -18,19 +21,18 @@ export default function ReservationConfirmation() {
   const { t, i18n } = useTranslation()
   const { state } = useLocation()
 
-  // État introuvable
   if (!state) {
     return (
       <PublicLayout>
-        <div className="min-h-screen flex items-center justify-center px-6">
+        <div className="min-h-[70vh] flex items-center justify-center px-6">
           <div className="text-center space-y-6">
-            <p className="font-body text-stone-500">{t('confirmation.introuvable')}</p>
-            <Link
-              to="/reservation"
-              className="font-label text-xs tracking-[0.2em] uppercase text-primary border-b border-primary pb-1 hover:text-primary-container transition-colors"
-            >
-              {t('confirmation.lien')}
-            </Link>
+            <p className="text-[#6e6a65]">{t('confirmation.introuvable')}</p>
+            <Button asChild>
+              <Link to="/reservation">
+                {t('confirmation.lien')}
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </Button>
           </div>
         </div>
       </PublicLayout>
@@ -43,115 +45,119 @@ export default function ReservationConfirmation() {
 
   return (
     <PublicLayout>
+      <section className="px-4 md:px-8 pt-10 pb-16">
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.85, ease: EASE_LUXURY }}
+          className="max-w-2xl mx-auto text-center space-y-8"
+        >
+          {/* Emblème animé */}
+          <motion.div
+            initial={{ scale: 0.7, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ duration: 0.65, delay: 0.1, type: 'spring', stiffness: 220, damping: 20 }}
+            className="w-20 h-20 rounded-full bg-[#ecece9] flex items-center justify-center mx-auto"
+          >
+            <Clock className="w-8 h-8 text-[#845325]" strokeWidth={1.4} />
+          </motion.div>
 
-      {/* ── Confirmation ── */}
-      <main className="min-h-screen flex flex-col items-center justify-center px-6 pt-32 pb-20">
-        <div className="max-w-2xl w-full text-center space-y-12">
-
-          {/* Icône horloge — en attente */}
-          <div className="flex justify-center">
-            <div className="w-24 h-24 flex items-center justify-center border border-stone-200">
-              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#845325" strokeWidth="1" strokeLinecap="square">
-                <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
-              </svg>
-            </div>
-          </div>
-
-          {/* Titre + sous-titre */}
-          <div className="space-y-4">
-            <h1 className="font-headline text-4xl md:text-5xl tracking-tight text-charcoal">
+          <div className="space-y-3">
+            <Badge variant="taupe">
+              <span className="w-2 h-2 rounded-full bg-[#845325] animate-pulse" />
+              {t('confirmation.statut_valeur')}
+            </Badge>
+            <h1 className="font-editorial text-4xl sm:text-5xl md:text-6xl text-[#141413] font-normal">
               {t('confirmation.titre')}
             </h1>
-            <p className="font-body text-stone-500 text-lg max-w-md mx-auto leading-relaxed">
+            <p className="text-sm text-[#6e6a65] max-w-md mx-auto leading-relaxed">
               {t('confirmation.sous_titre')}
             </p>
           </div>
 
-          {/* Bandeau statut en attente */}
-          <div className="flex items-center justify-center gap-4 border border-amber-200 bg-amber-50 px-8 py-4 max-w-sm mx-auto">
-            <div className="w-2 h-2 rounded-full bg-amber-500 animate-pulse flex-shrink-0" />
-            <div className="text-left">
-              <p className="font-label text-[10px] tracking-[0.2em] uppercase text-amber-700">{t('confirmation.statut_label')}</p>
-              <p className="font-body text-sm text-amber-800 font-medium">{t('confirmation.statut_valeur')}</p>
-            </div>
-          </div>
-          <p className="font-body text-xs text-stone-400 max-w-sm mx-auto leading-relaxed">
-            {t('confirmation.statut_info')}
-          </p>
-
-          {/* Bloc récap */}
-          <div className="bg-[#f4f4f0] p-12 text-left space-y-8 relative overflow-hidden">
-            {/* Accent décoratif */}
-            <div className="absolute top-0 right-0 w-32 h-full bg-[#e9e8e4]/40 translate-x-16 -skew-x-12 pointer-events-none" />
-
-            <h2 className="font-label text-xs tracking-[0.3em] uppercase text-primary border-b border-stone-200 pb-4 mb-8">
+          {/* Carte récapitulative lin doux */}
+          <div className="rounded-[28px] bg-[#ecece9] p-8 sm:p-10 text-left space-y-6">
+            <p className="text-[11px] font-semibold tracking-[0.18em] uppercase text-[#845325] pb-4 border-b border-black/[0.08]">
               {t('confirmation.details_label')}
-            </h2>
+            </p>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-y-8 gap-x-12">
-              <div className="space-y-1">
-                <p className="font-label text-[10px] tracking-[0.2em] uppercase text-stone-400">{t('confirmation.invite_label')}</p>
-                <p className="font-headline text-xl">{nom}</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              <div>
+                <p className="text-[11px] uppercase tracking-[0.14em] text-[#6e6a65] mb-1">
+                  {t('confirmation.invite_label')}
+                </p>
+                <p className="font-editorial text-2xl text-[#141413]">{nom}</p>
               </div>
-              <div className="space-y-1">
-                <p className="font-label text-[10px] tracking-[0.2em] uppercase text-stone-400">{t('confirmation.date_label')}</p>
-                <p className="font-headline text-xl">{dateFormatee}</p>
+              <div>
+                <p className="text-[11px] uppercase tracking-[0.14em] text-[#6e6a65] mb-1 flex items-center gap-1.5">
+                  <Calendar className="w-3.5 h-3.5 text-[#845325]" />
+                  {t('confirmation.date_label')}
+                </p>
+                <p className="font-editorial text-2xl text-[#141413]">{dateFormatee}</p>
               </div>
-              <div className="space-y-1">
-                <p className="font-label text-[10px] tracking-[0.2em] uppercase text-stone-400">{t('confirmation.heure_label')}</p>
-                <p className="font-headline text-xl">{heure}</p>
+              <div>
+                <p className="text-[11px] uppercase tracking-[0.14em] text-[#6e6a65] mb-1 flex items-center gap-1.5">
+                  <Clock className="w-3.5 h-3.5 text-[#845325]" />
+                  {t('confirmation.heure_label')}
+                </p>
+                <p className="font-editorial text-2xl text-[#141413]">{heure}</p>
               </div>
-              <div className="space-y-1">
-                <p className="font-label text-[10px] tracking-[0.2em] uppercase text-stone-400">{t('confirmation.couverts_label')}</p>
-                <p className="font-headline text-xl">
+              <div>
+                <p className="text-[11px] uppercase tracking-[0.14em] text-[#6e6a65] mb-1 flex items-center gap-1.5">
+                  <Users className="w-3.5 h-3.5 text-[#845325]" />
+                  {t('confirmation.couverts_label')}
+                </p>
+                <p className="font-editorial text-2xl text-[#141413]">
                   {nb_personnes} {nb_personnes > 1 ? t('reservation.personnes') : t('reservation.personne')}
                 </p>
               </div>
             </div>
+
+            <p className="text-[12px] text-[#6e6a65] pt-4 border-t border-black/[0.08]">
+              {t('confirmation.statut_info')}
+            </p>
           </div>
 
-          {/* Lien nouvelle réservation */}
-          <div className="pt-8 flex flex-col items-center gap-8">
-            <div className="h-px w-12 bg-stone-200" />
-            <Link
-              to="/reservation"
-              className="font-label text-xs tracking-[0.2em] uppercase text-stone-500 hover:text-primary transition-all duration-300 border-b border-transparent hover:border-primary pb-1"
-            >
-              {t('confirmation.nouvelle')}
-            </Link>
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+            <Button asChild>
+              <Link to="/menu">
+                {t('home.cta_carte')}
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link to="/reservation">{t('confirmation.nouvelle')}</Link>
+            </Button>
           </div>
+        </motion.div>
+      </section>
 
-        </div>
-      </main>
-
-      {/* ── Préparez votre visite ── */}
-      <section className="w-full max-w-7xl mx-auto px-6 md:px-12 mb-32">
-        {/* Fix overlap: image à gauche, texte en absolu à droite */}
-        <div className="relative">
-          {/* Image — 70% de large */}
-          <div className="w-full md:w-[70%]">
+      {/* Bannière préparation de visite */}
+      <RevealSection className="px-4 md:px-8 pb-24">
+        <div className="max-w-[1380px] mx-auto rounded-[28px] overflow-hidden bg-[#141210] text-white grid grid-cols-1 md:grid-cols-12 shadow-editorial">
+          <div className="md:col-span-7 min-h-[260px] md:min-h-[340px]">
             <img
-              src={IMG_SALLE}
+              src={MEDIA.confirmationRoom}
               alt="Salle du restaurant"
-              className="w-full aspect-[16/9] object-cover grayscale-[0.2] contrast-[1.1]"
+              className="w-full h-full object-cover"
             />
           </div>
-          {/* Bloc texte — positionné à droite, centré verticalement */}
-          <div className="md:absolute md:right-0 md:top-0 md:bottom-0 md:w-[38%] bg-[#e9e8e4] p-10 md:p-12 flex flex-col justify-center mt-6 md:mt-0">
-            <h3 className="font-headline text-2xl mb-6">{t('confirmation.preparer_titre')}</h3>
-            <p className="font-body text-sm leading-relaxed text-stone-600 mb-8">
+          <div className="md:col-span-5 p-8 sm:p-12 flex flex-col justify-center space-y-5">
+            <h2 className="font-editorial text-3xl text-white">
+              {t('confirmation.preparer_titre')}
+            </h2>
+            <p className="text-sm text-white/70 leading-relaxed font-light">
               {t('confirmation.preparer_texte')}
             </p>
-            <div className="flex items-start gap-3 text-primary">
-              <span className="text-sm mt-0.5">◉</span>
-              <span className="font-label text-[10px] tracking-widest uppercase">
+            <div className="flex items-center gap-2.5 text-xs tracking-[0.14em] uppercase text-[#c3af9a] pt-2">
+              <MapPin className="w-4 h-4 shrink-0" />
+              <span>
                 {t('contact.adresse')} {t('contact.adresse_ville')}
               </span>
             </div>
           </div>
         </div>
-      </section>
-
+      </RevealSection>
     </PublicLayout>
   )
 }

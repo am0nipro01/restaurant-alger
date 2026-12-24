@@ -1,12 +1,13 @@
 @import "tailwindcss";
 
 /* ─────────────────────────────────────────────────────────
-   DESIGN SYSTEM — "The Desert Gallery"
-   Palette : Sands and Shadows
+   DESIGN SYSTEM — Algiers Gastronomy
+   • Public site : Editorial Luxury (inspired by arch & obsidian gallery aesthetic)
+   • Admin dashboard tokens preserved 100% intact
    ───────────────────────────────────────────────────────── */
 
 @theme {
-  /* Surfaces — dégradé tonal, pas de bordures dures */
+  /* Surfaces existantes (Dashboard + compatibilité) */
   --color-surface:                  #faf9f5;
   --color-surface-lowest:           #f5f3ee;
   --color-surface-low:              #ede9df;
@@ -17,7 +18,17 @@
   --color-surface-high:             #dbd4c6;
   --color-background:               #faf9f5;
 
-  /* Brand — terracotta / sable */
+  /* Nouveaux tokens éditoriaux (site public) */
+  --color-canvas:                   #ffffff;
+  --color-obsidian:                 #141210;
+  --color-obsidian-soft:            #1d1a17;
+  --color-linen:                    #ecece9;
+  --color-linen-soft:               #f5f4f0;
+  --color-taupe:                    #c3af9a;
+  --color-ink:                      #141413;
+  --color-ink-muted:                #6e6a65;
+
+  /* Brand — terracotta / sable (conservé pour Dashboard & accents) */
   --color-primary:                  #845325;
   --color-primary-container:        #c58b58;
   --color-on-primary:               #ffffff;
@@ -31,24 +42,16 @@
   /* Contours */
   --color-outline-variant:          #d6c3b6;
 
-  /* Polices — Stitch font aliases */
-  --font-headline: "Noto Serif", Georgia, serif;
-  --font-body:     "Manrope", system-ui, sans-serif;
-  --font-label:    "Manrope", system-ui, sans-serif;
-  --font-serif:    "Noto Serif", Georgia, serif;
-  --font-sans:     "Manrope", system-ui, sans-serif;
+  /* Polices */
+  --font-editorial: "Cormorant Garamond", "Noto Serif", Georgia, serif;
+  --font-modern:    "Plus Jakarta Sans", "Manrope", system-ui, sans-serif;
+  --font-headline:  "Noto Serif", Georgia, serif;
+  --font-body:      "Manrope", system-ui, sans-serif;
+  --font-label:     "Manrope", system-ui, sans-serif;
+  --font-serif:     "Cormorant Garamond", "Noto Serif", Georgia, serif;
+  --font-sans:      "Plus Jakarta Sans", "Manrope", system-ui, sans-serif;
   --font-arabic-serif: "Noto Serif Arabic", serif;
   --font-arabic-sans:  "Noto Sans Arabic", sans-serif;
-
-  /* Border radius — 0px sur tout le système (règle architecturale) */
-  --radius-sm:   0px;
-  --radius:      0px;
-  --radius-md:   0px;
-  --radius-lg:   0px;
-  --radius-xl:   0px;
-  --radius-2xl:  0px;
-  --radius-3xl:  0px;
-  --radius-full: 0px;
 }
 
 /* ─────────────────────────────────────────────────────────
@@ -57,16 +60,17 @@
 
 @layer base {
   html {
-    background-color: var(--color-surface);
-    color: var(--color-charcoal);
-    font-family: "Manrope", system-ui, sans-serif;
+    background-color: #ffffff;
+    color: var(--color-ink);
+    font-family: "Plus Jakarta Sans", "Manrope", system-ui, sans-serif;
+    scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     overflow-x: hidden;
   }
 
   h1, h2, h3, h4, h5, h6 {
-    font-family: "Noto Serif", Georgia, serif;
+    font-family: "Cormorant Garamond", "Noto Serif", Georgia, serif;
     letter-spacing: -0.02em;
   }
 
@@ -92,12 +96,7 @@
     letter-spacing: 0;
   }
 
-  /* Aucun arrondi — règle absolue */
-  *, *::before, *::after {
-    border-radius: 0;
-  }
-
-  /* Ghost borders pour les champs — 20% opacité */
+  /* Ghost borders pour les champs — 20% opacité (compatibilité Dashboard) */
   input, select, textarea {
     border-color: rgba(27, 28, 26, 0.20);
     outline: none;
@@ -113,7 +112,6 @@
    ───────────────────────────────────────────────────────── */
 
 @layer utilities {
-  /* Fade in — opacité + micro-scale (pas de slide) */
   .animate-fade-in {
     animation: fadeIn 300ms ease-out forwards;
   }
@@ -123,33 +121,41 @@
     to   { opacity: 1; transform: scale(1.00); }
   }
 
-  /* Desert shadow — ombre quasi imperceptible */
   .shadow-desert {
     box-shadow: 0 20px 40px rgba(27, 28, 26, 0.04);
   }
 
-  /* Navbar flottante — verre sable */
+  .shadow-editorial {
+    box-shadow: 0 24px 60px rgba(20, 18, 16, 0.10);
+  }
+
+  .shadow-arch {
+    box-shadow: 0 28px 64px -12px rgba(20, 18, 16, 0.22);
+  }
+
+  .shadow-pill {
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
+  }
+
   .nav-glass {
-    background-color: rgba(250, 249, 245, 0.90);
+    background-color: rgba(255, 255, 255, 0.88);
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
   }
 
-  /* Gradient Golden Hour — overlay héro */
-  .gradient-golden-hour {
-    background: linear-gradient(
-      135deg,
-      rgba(132, 83, 37, 0.08) 0%,
-      rgba(197, 139, 88, 0.05) 100%
-    );
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
   }
 
-  /* Label architectural — all-caps, espacé */
   .label-caps {
-    font-family: "Manrope", system-ui, sans-serif;
-    font-size: 0.75rem;
+    font-family: "Plus Jakarta Sans", "Manrope", system-ui, sans-serif;
+    font-size: 0.72rem;
     font-weight: 500;
-    letter-spacing: 0.1rem;
+    letter-spacing: 0.12rem;
     text-transform: uppercase;
   }
 }

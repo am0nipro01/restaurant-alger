@@ -1,188 +1,341 @@
 import { useEffect, useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { motion } from 'motion/react'
+import { ArrowRight, Sparkles } from 'lucide-react'
 import pb from '../../lib/pocketbase'
+import { MEDIA, getCategoryImage } from '../../lib/media'
 import PublicLayout from '../../components/layout/PublicLayout'
 import PageSEO from '../../components/seo/PageSEO'
-
-// TODO: remplacer par une vraie photo du restaurant (plat en céramique)
-const IMG_INTERLUDE = 'https://lh3.googleusercontent.com/aida-public/AB6AXuCwVW0Eq_sqTB9h9KpegZqn5dBA9kwnAnaZ5LldBeZQypR3SHwO3xpThiL6CnVgnLaJULvAy3VE4MifMBMVQY_mXd8CHCw_nJkWcz9Z2BNHJkprTPNeCzTvG4utqtBgP5JIKCvEDeANFNtfa19ZHTbHUZAwGIBySAuZ66FIZJZ8qU188ZgAnBJskjuwlmXcdO3n5L-0gDZXXVG7psW90seT-oCfzAeOEiJaP56Yzttye4aCNGPgF3a8046Og-Khxjd739BLCzH4KsEx'
+import { Button } from '../../components/ui/button'
+import { Badge } from '../../components/ui/badge'
+import {
+  EASE_LUXURY,
+  ParallaxImage,
+  RevealSection,
+  RevealText,
+  StaggerContainer,
+  StaggerItem,
+  StarburstIcon,
+} from '../../components/motion/MotionPrimitives'
 
 export default function Menu() {
   const { t } = useTranslation()
+  const location = useLocation()
   const [categories, setCategories] = useState([])
   const [items, setItems] = useState([])
+  const [activeCat, setActiveCat] = useState('all')
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
+    let active = true
     const charger = async () => {
       try {
         const [cats, plats] = await Promise.all([
-          pb.collection('menu_categories').getFullList({ sort: 'ordre' }),
+          pb.collection('menu_categories').getFullList({ sort: 'ordre', requestKey: null }),
           pb.collection('menu_items').getFullList({
             sort: 'ordre',
             filter: 'disponible = true',
+            requestKey: null,
           }),
         ])
+        if (!active) return
         setCategories(cats)
         setItems(plats)
       } catch (e) {
         console.error('Erreur chargement menu:', e)
       }
-      setLoading(false)
+      if (active) setLoading(false)
     }
     charger()
+    return () => { active = false }
   }, [])
 
+  // Si on arrive avec une ancre (#cat-xxx) depuis la home, on scrolle doucement dessus
+  useEffect(() => {
+    if (!loading && location.hash) {
+      const id = location.hash.replace('#', '')
+      const el = document.getElementById(id)
+      if (el) {
+        setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150)
+      }
+    }
+  }, [loading, location.hash])
+
   const itemsParCategorie = (catId) => items.filter((item) => item.categorie === catId)
+  const visibleCategories = activeCat === 'all'
+    ? categories
+    : categories.filter((c) => c.id === activeCat)
 
-  if (loading) {
-    return (
-      <PublicLayout>
-        <div className="min-h-screen flex items-center justify-center">
-          <p className="font-label text-[10px] tracking-[0.3em] uppercase text-stone-400">
-            {t('menu.chargement')}
-          </p>
-        </div>
-      </PublicLayout>
-    )
-  }
-
-  if (categories.length === 0) {
-    return (
-      <PublicLayout>
-        <div className="min-h-screen flex items-center justify-center">
-          <p className="font-label text-[10px] tracking-[0.3em] uppercase text-stone-400">
-            {t('menu.indisponible')}
-          </p>
-        </div>
-      </PublicLayout>
-    )
-  }
+  const getDishPhoto = (item) =>
+    item.photo ? `${pb.baseURL}/api/files/${item.collectionId}/${item.id}/${item.photo}` : null
 
   return (
     <PublicLayout>
       <PageSEO titleKey="seo.menu_title" descKey="seo.menu_desc" path="/menu" />
 
-      {/* ── Hero + Navigation catégories ── */}
-      <header className="pt-40 pb-0 px-6 md:px-12 max-w-7xl mx-auto">
-        <div className="flex flex-col md:flex-row items-end gap-8 mb-16">
-          <div className="w-full md:w-2/3">
-            <h1 className="font-headline text-7xl md:text-9xl text-charcoal leading-tight tracking-tighter uppercase">
+      {/* ── Hero sombre arrondi ── */}
+      <section className="px-4 md:px-8 pt-2 pb-10">
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.85, ease: EASE_LUXURY }}
+          className="relative max-w-[1380px] mx-auto rounded-[28px] md:rounded-[34px] overflow-hidden bg-[#141210] min-h-[340px] md:min-h-[400px] flex items-center justify-center px-6 py-16 text-center shadow-editorial"
+        >
+          <img
+            src={MEDIA.menuHero}
+            alt="Gastronomie algérienne"
+            className="absolute inset-0 w-full h-full object-cover opacity-45"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#141210]/70 via-[#141210]/55 to-[#141210]/90" />
+
+          <div className="relative z-10 max-w-3xl mx-auto">
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.65, delay: 0.1, ease: EASE_LUXURY }}
+              className="flex justify-center mb-5"
+            >
+              <Badge variant="darkGlass">
+                <Sparkles className="w-3 h-3 text-[#c3af9a]" />
+                {t('menu.sous_titre')}
+              </Badge>
+            </motion.div>
+
+            <motion.h1
+              initial={{ opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.85, delay: 0.18, ease: EASE_LUXURY }}
+              className="font-editorial text-5xl sm:text-6xl md:text-7xl text-white font-light leading-[1.04]"
+            >
               {t('menu.titre')}
-            </h1>
-            <p className="font-headline italic text-xl md:text-2xl text-stone-500 mt-6 max-w-xl">
+            </motion.h1>
+
+            <motion.p
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.85, delay: 0.28, ease: EASE_LUXURY }}
+              className="font-editorial italic text-xl md:text-2xl text-[#c3af9a] mt-4 font-light"
+            >
               {t('menu.hero_sous_titre')}
-            </p>
+            </motion.p>
           </div>
-        </div>
+        </motion.div>
+      </section>
 
-        {/* Navigation par ancres — sticky sous la navbar */}
-        <div className="sticky top-[72px] z-40 bg-[#faf9f5]/95 backdrop-blur-sm py-8 border-b border-stone-200/40">
-          <ul className="flex flex-wrap justify-center md:justify-start gap-10 md:gap-12 font-label text-xs tracking-[0.2em] uppercase">
-            {categories.map((cat, idx) => (
-              <li key={cat.id}>
-                <a
-                  href={`#cat-${cat.id}`}
-                  className={`transition-colors duration-300 ${
-                    idx === 0
-                      ? 'text-primary font-bold'
-                      : 'text-stone-400 hover:text-primary'
-                  }`}
-                >
-                  {cat.nom}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </header>
-
-      {/* ── Contenu du menu ── */}
-      <main className="px-6 md:px-12 max-w-7xl mx-auto pb-32">
-
-        {categories.map((cat, catIdx) => (
-          <div key={cat.id}>
-
-            {/* Section catégorie */}
-            <section id={`cat-${cat.id}`} className="mb-32 pt-20">
-              <div className="grid grid-cols-1 md:grid-cols-12 gap-12">
-
-                {/* Gauche — titre sticky + description */}
-                <div className="md:col-span-4">
-                  <h2 className="font-headline text-4xl text-charcoal md:sticky top-[140px]">
-                    {cat.nom}
-                  </h2>
-                  {cat.description && (
-                    <p className="font-body text-sm text-stone-500 mt-4 max-w-xs">
-                      {cat.description}
-                    </p>
-                  )}
-                </div>
-
-                {/* Droite — liste des plats */}
-                <div className="md:col-span-8 flex flex-col gap-12">
-                  {itemsParCategorie(cat.id).length === 0 ? (
-                    <p className="font-label text-[10px] tracking-[0.3em] uppercase text-stone-400">
-                      {t('menu.vide')}
-                    </p>
-                  ) : (
-                    itemsParCategorie(cat.id).map((item) => (
-                      <div key={item.id} className="group border-b border-stone-200/60 pb-8">
-                        <div className="flex justify-between items-baseline mb-2 gap-6">
-                          <h3 className="font-headline text-2xl group-hover:text-primary transition-colors duration-300">
-                            {item.nom}
-                          </h3>
-                          <span className="font-body font-light text-primary flex-shrink-0">
-                            {item.prix.toLocaleString('fr-DZ')} DA
-                          </span>
-                        </div>
-                        {item.description && (
-                          <p className="font-body font-light text-stone-500 text-sm leading-relaxed max-w-lg">
-                            {item.description}
-                          </p>
-                        )}
-                      </div>
-                    ))
-                  )}
-                </div>
-              </div>
-            </section>
-
-            {/* Interlude visuel après la première catégorie */}
-            {catIdx === 0 && (
-              <div className="mb-32 w-full grid grid-cols-12">
-                <div className="col-span-1 md:col-span-2" />
-                <div className="col-span-11 md:col-span-10 relative h-[500px]">
-                  {/* TODO: remplacer par une vraie photo du restaurant */}
-                  <img
-                    src={IMG_INTERLUDE}
-                    alt="Céramique algérienne"
-                    className="w-full h-full object-cover grayscale-[0.2] contrast-[1.1]"
-                    onError={(e) => {
-                      e.target.style.display = 'none'
-                      e.target.parentNode.classList.add('bg-surface-container')
-                    }}
-                  />
-                  <div className="absolute -bottom-10 -left-10 md:-left-20 bg-surface p-12 max-w-sm hidden md:block shadow-desert">
-                    <p className="font-headline italic text-lg leading-relaxed text-stone-500">
-                      "{t('menu.citation')}"
-                    </p>
-                  </div>
-                </div>
-              </div>
-            )}
-
-          </div>
-        ))}
-
-        {/* Note de bas de page */}
-        <div className="mt-20 text-center">
-          <p className="font-headline italic text-stone-400 text-sm tracking-wide">
-            {t('menu.footer')}
+      {loading ? (
+        <div className="min-h-[45vh] flex flex-col items-center justify-center gap-4">
+          <StarburstIcon spin className="w-6 h-6 text-[#c3af9a]" />
+          <p className="text-[11px] font-medium tracking-[0.22em] uppercase text-[#6e6a65]">
+            {t('menu.chargement')}
           </p>
         </div>
+      ) : categories.length === 0 ? (
+        <div className="min-h-[45vh] flex items-center justify-center">
+          <p className="text-[11px] font-medium tracking-[0.22em] uppercase text-[#6e6a65]">
+            {t('menu.indisponible')}
+          </p>
+        </div>
+      ) : (
+        <>
+          {/* ── Barre sticky de filtres par catégorie (pilules Shadcn + Motion layoutId) ── */}
+          <div className="sticky top-[76px] z-30 bg-white/92 backdrop-blur-xl border-b border-black/[0.06] py-4">
+            <div className="max-w-[1380px] mx-auto px-4 md:px-8 flex items-center justify-between gap-4">
+              <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
+                <button
+                  type="button"
+                  onClick={() => setActiveCat('all')}
+                  className={`relative px-5 py-2 rounded-full text-[11px] font-medium tracking-[0.14em] uppercase whitespace-nowrap transition-colors cursor-pointer ${
+                    activeCat === 'all' ? 'text-white' : 'text-[#6e6a65] hover:text-[#141413]'
+                  }`}
+                >
+                  {activeCat === 'all' && (
+                    <motion.span
+                      layoutId="menu-cat-active-pill"
+                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                      className="absolute inset-0 rounded-full bg-[#141413]"
+                    />
+                  )}
+                  <span className="relative z-10">Toute la carte ({items.length})</span>
+                </button>
 
-      </main>
+                {categories.map((cat) => {
+                  const selected = activeCat === cat.id
+                  const count = itemsParCategorie(cat.id).length
+                  return (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() => setActiveCat(cat.id)}
+                      className={`relative px-5 py-2 rounded-full text-[11px] font-medium tracking-[0.14em] uppercase whitespace-nowrap transition-colors cursor-pointer ${
+                        selected ? 'text-white' : 'text-[#6e6a65] hover:text-[#141413]'
+                      }`}
+                    >
+                      {selected && (
+                        <motion.span
+                          layoutId="menu-cat-active-pill"
+                          transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                          className="absolute inset-0 rounded-full bg-[#141413]"
+                        />
+                      )}
+                      <span className="relative z-10">
+                        {cat.nom} <span className="opacity-60">({count})</span>
+                      </span>
+                    </button>
+                  )
+                })}
+              </div>
+
+              <div className="hidden lg:block shrink-0">
+                <Button asChild size="sm">
+                  <Link to="/reservation">
+                    {t('nav.reserver')}
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                </Button>
+              </div>
+            </div>
+          </div>
+
+          {/* ── Sections catégories & plats ── */}
+          <div className="max-w-[1380px] mx-auto px-4 md:px-8 pt-14 pb-24 space-y-24">
+            {visibleCategories.map((cat, catIdx) => {
+              const catItems = itemsParCategorie(cat.id)
+              const originalIdx = categories.findIndex((c) => c.id === cat.id)
+              const catImg = getCategoryImage(cat.nom, originalIdx)
+
+              return (
+                <div key={cat.id}>
+                  <section id={`cat-${cat.id}`} className="scroll-mt-36">
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+
+                      {/* Colonne gauche sticky : arche visuelle + titre + description */}
+                      <div className="lg:col-span-4 lg:sticky lg:top-40">
+                        <RevealText>
+                          <div className="relative aspect-[4/3.2] rounded-t-[999px] rounded-b-[24px] overflow-hidden mb-6 shadow-editorial bg-[#ecece9]">
+                            <img
+                              src={catImg}
+                              alt={cat.nom}
+                              loading="lazy"
+                              className="w-full h-full object-cover"
+                            />
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
+                            <span className="absolute bottom-4 left-5 rounded-full bg-white/90 backdrop-blur-md px-3.5 py-1 text-[10px] font-semibold tracking-[0.14em] uppercase text-[#141413]">
+                              {catItems.length} {t('home.browse_dishes_count')}
+                            </span>
+                          </div>
+                          <h2 className="font-editorial text-4xl md:text-5xl text-[#141413] font-normal">
+                            {cat.nom}
+                          </h2>
+                          {cat.description && (
+                            <p className="text-[13.5px] text-[#6e6a65] leading-relaxed mt-3 max-w-sm">
+                              {cat.description}
+                            </p>
+                          )}
+                        </RevealText>
+                      </div>
+
+                      {/* Colonne droite : cartes des créations */}
+                      <div className="lg:col-span-8">
+                        {catItems.length === 0 ? (
+                          <div className="rounded-[24px] bg-[#faf9f7] p-12 text-center">
+                            <p className="text-xs uppercase tracking-[0.2em] text-[#6e6a65]">
+                              {t('menu.vide')}
+                            </p>
+                          </div>
+                        ) : (
+                          <StaggerContainer className="grid grid-cols-1 gap-4" stagger={0.06}>
+                            {catItems.map((item) => {
+                              const photo = getDishPhoto(item)
+                              return (
+                                <StaggerItem key={item.id} y={18}>
+                                  <motion.article
+                                    whileHover={{ y: -2 }}
+                                    transition={{ duration: 0.25, ease: EASE_LUXURY }}
+                                    className="group rounded-[22px] bg-[#faf9f7] hover:bg-white border border-black/[0.05] hover:border-black/[0.12] hover:shadow-[0_16px_40px_rgba(20,18,16,0.06)] p-6 sm:p-7 transition-all duration-300"
+                                  >
+                                    <div className="flex items-start justify-between gap-5">
+                                      <div className="flex items-start gap-5 min-w-0">
+                                        {photo && (
+                                          <img
+                                            src={photo}
+                                            alt={item.nom}
+                                            loading="lazy"
+                                            className="w-18 h-18 rounded-2xl object-cover shrink-0 bg-[#ecece9]"
+                                          />
+                                        )}
+                                        <div className="min-w-0">
+                                          <h3 className="font-editorial text-2xl sm:text-[1.7rem] text-[#141413] group-hover:text-[#845325] transition-colors leading-snug">
+                                            {item.nom}
+                                          </h3>
+                                          {item.description && (
+                                            <p className="text-[13.5px] text-[#6e6a65] leading-relaxed mt-2 max-w-xl font-light">
+                                              {item.description}
+                                            </p>
+                                          )}
+                                        </div>
+                                      </div>
+
+                                      <span className="shrink-0 rounded-full bg-white group-hover:bg-[#141413] group-hover:text-white border border-black/[0.07] px-4 py-1.5 text-[12px] font-semibold tracking-wide text-[#141413] transition-colors duration-300">
+                                        {Number(item.prix).toLocaleString('fr-DZ')} DA
+                                      </span>
+                                    </div>
+                                  </motion.article>
+                                </StaggerItem>
+                              )
+                            })}
+                          </StaggerContainer>
+                        )}
+                      </div>
+                    </div>
+                  </section>
+
+                  {/* Interlude visuel éditorial après la première catégorie */}
+                  {activeCat === 'all' && catIdx === 0 && (
+                    <RevealSection className="mt-24">
+                      <div className="relative rounded-[28px] md:rounded-[34px] overflow-hidden bg-[#141210] min-h-[340px] md:min-h-[390px] flex items-end p-8 md:p-14 shadow-editorial">
+                        <ParallaxImage
+                          src={MEDIA.menuInterlude}
+                          alt="Art de la terre cuite algérienne"
+                          className="!absolute inset-0"
+                          imgClassName="opacity-55"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#141210]/90 via-[#141210]/35 to-transparent" />
+                        <div className="relative z-10 max-w-2xl">
+                          <StarburstIcon className="w-5 h-5 text-[#c3af9a] mb-4" />
+                          <p className="font-editorial italic text-2xl sm:text-3xl md:text-4xl text-white font-light leading-snug">
+                            « {t('menu.citation')} »
+                          </p>
+                        </div>
+                      </div>
+                    </RevealSection>
+                  )}
+                </div>
+              )
+            })}
+
+            {/* Note de saison + CTA final */}
+            <RevealSection>
+              <div className="rounded-[28px] bg-[#ecece9] px-8 py-12 md:px-14 md:py-14 flex flex-col md:flex-row items-center justify-between gap-6">
+                <div>
+                  <p className="font-editorial text-3xl text-[#141413]">
+                    {t('home.resa_titre')}
+                  </p>
+                  <p className="text-[13px] text-[#6e6a65] mt-1.5">
+                    {t('menu.footer')}
+                  </p>
+                </div>
+                <Button asChild size="lg">
+                  <Link to="/reservation">
+                    {t('home.cta_reserver')}
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
+                </Button>
+              </div>
+            </RevealSection>
+          </div>
+        </>
+      )}
     </PublicLayout>
   )
 }

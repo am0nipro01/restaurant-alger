@@ -1,51 +1,56 @@
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { motion } from 'motion/react'
+import { ArrowRight } from 'lucide-react'
 import PublicLayout from '../../components/layout/PublicLayout'
 import PageSEO from '../../components/seo/PageSEO'
 import { usePageContenu } from '../../hooks/usePageContenu'
+import { MEDIA } from '../../lib/media'
+import { Button } from '../../components/ui/button'
+import { Badge } from '../../components/ui/badge'
+import {
+  EASE_LUXURY,
+  FloatingOrb,
+  RevealSection,
+  RevealText,
+  ScrollCurveRibbon,
+  StaggerContainer,
+  StaggerItem,
+  StarburstIcon,
+} from '../../components/motion/MotionPrimitives'
 
-// TODO: remplacer par les vraies photos du restaurant
-const IMG_HERO = 'https://lh3.googleusercontent.com/aida-public/AB6AXuAJ-0g7K7beNtSDfAJ6uVAeJewfySOHdLsb2pkJrdHi9KctI2UGY9YksQXiCF4fFE5YP8VV6d1La68MlA25hQwRiCM0BancOyK0YaKdL4dXUE98cXWJLkPrrrlaCl59l6q2kZYe_IelLdp6A_q-eVh1WFWMKzMVEvF_MqXWmdFGKRQLPI0zaN_bivwuXNqjRTsTmGRU9-6sn30wrDTQapBLSF0ckXqgeAxjPdobqKnX_elZcUxa8PJ0ooDtONfGtxLw40_Nt4B56KVQ'
-const IMG_INTERIOR = 'https://lh3.googleusercontent.com/aida-public/AB6AXuAx399d3NoTwMRQ47ePXVE0M4UxS0pMFKLBqXKWKxevh_d22L6LfzbHakCBn-kRKbSu0K5CnlEsQ4_2Q-cAeW70lwej_foR2giWCqKh6l0CgqszgmjvW6Sh963etvu34l88byvXi03R_C5ZyuisIu5Af1VpXcJTNo5UlyiBhln6X499hEZk6xmjD5ntp2JJGUwIxb3Yxljy2ugWZghrvqBbKM5DcNAiMn3K4baEENALlpPuYbKFbjMP-kRMscfVfLIc3_-jpyJJe0mE'
-const IMG_CHEF_HANDS = 'https://lh3.googleusercontent.com/aida-public/AB6AXuCuUIwRX61fURzwRYAeejy0kgnlD0DjlHKlH8jYZLSgT4fbSMsygmyRkNJE7urLxL2H1g0cGBHSUfbTxwv8zMZnj35uqGj8Mz9DZL83nTFrEVz2sU65zJUQv5Ey0jQb8krqhKi_qCYY1cXlXwJXmhAI4mURmas662Cgtacjnbxhd1R3df14-hnHCSkAfmhEXnuJsjIXvxAS6zvk4B_Sa9l7Mst9hLngc5c_5H6EkbmfydEnzT0V5MiGcfgjdj2BQvd8LtpTKVVF3pLW'
-
-// Équipe par défaut (affiché si aucun membre n'est renseigné dans l'admin)
+// Équipe par défaut (affichée si aucun membre n'est renseigné dans l'admin PocketBase)
 const TEAM_FALLBACK = [
   {
-    img: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCuyyD6sHgEK4wMkp3VSAVtdsrpWrXcs_A_XSFE6GAEMCrHWhb-fC6Ub793q9gwWhxBm5K8CeFLrinpOOxbd4vDWsabMaV-uWHaVYl2whwwNILTYMnUIXqwAwn-vJfuN1mFyYrbf_m6BTU8yv8NwYI0_WcL3hBjL2Gj8RIS64C_cCvXUFBNwk-1WAuzDo_mhQOViw7tsUnqZGMlG3o0LgQRnuldTJmh2y-qjchpP7U-7I0bXMJysyMKJxDkKjOgGehEpMc0bBFB6id-',
+    img: MEDIA.chef1,
     nom: 'Yasmine Amara',
     role: 'Chef de Cuisine',
     bio: 'Inspirée par les recettes de sa grand-mère kabyle, Yasmine réinterprète les classiques avec une rigueur géométrique.',
-    offset: '',
   },
   {
-    img: 'https://lh3.googleusercontent.com/aida-public/AB6AXuA4ItzasIfqu1J3hdAZK1aZimPuUwJu4g6eK9CvS56iJqvU_5qXUcosyCxRdXdijaEf70iqhC7vSRHV-8g6tWlUyH-D8gfoQI17Cr9pwcPzgqNpQApKT-jo1EfTkLVs1egx1nTDfe-7s-vDVH4j_EZ8NXwazqlvKnXBa90OEZLVmm7xWXHlHjIabn6kB09vr-Yqw5zgvOjJZk7ICwse3rXxJvjkksH1wZyypChiF8p8dmZOb-7BAsxyRkgvVNXTbnTUBHb6U_xSRFpH',
+    img: MEDIA.chef2,
     nom: 'Malik Benali',
     role: "Maître d'Hôtel",
     bio: "L'art de l'accueil est sa seconde nature. Malik orchestre le service comme une chorégraphie silencieuse.",
-    offset: 'md:mt-16',
   },
   {
-    img: 'https://lh3.googleusercontent.com/aida-public/AB6AXuBA3fIbzIgvYXF_7WooZXangSV548TrWI3MO8DGfTQhki76aGPl-RwKWvLzXE45Pyz4hDJvK8_vHn-UwKyl5mfSOIXSyonIWD5GzvHkUwH3dE0OBdceqoY7xzqMhtJPqB4LLyMQx0Ai7DyheZe5RuP4A82x_xodXH0HkQlojG9wPizdNz7XNu3fh5hH0sAEhp7AAA26UQIRvLndwDdjZG76fRPcc_k19VOqW1yUcv7wOa7ltBkOVwt-IuuxwnpvxAHqSJUQYgyyR6-N',
+    img: MEDIA.chef3,
     nom: 'Samy Khelil',
     role: 'Chef Pâtissier',
     bio: 'Architecte du sucré, Samy transforme les dattes et le miel en de véritables sculptures éphémères.',
-    offset: 'md:mt-32',
   },
 ]
 
-// Offsets visuels pour la grille décalée
-const OFFSETS = ['', 'md:mt-16', 'md:mt-32']
+const TEAM_PHOTOS = [MEDIA.chef1, MEDIA.chef2, MEDIA.chef3]
 
 export default function NotreHistoire() {
   const { t } = useTranslation()
   const hist = usePageContenu('histoire')
 
-  // v(pbKey, i18nSuffix) → valeur PocketBase si disponible, sinon i18n
+  // Valeur PocketBase si définie dans admin/contenu, sinon i18n
   const v = (pbKey, i18nSuffix) =>
     hist !== null && hist[pbKey] ? hist[pbKey] : t('histoire.' + i18nSuffix)
 
-  // Équipe : PocketBase si définie, sinon fallback hardcodé
   const membres = hist !== null && hist.membres?.length > 0
     ? hist.membres
     : TEAM_FALLBACK
@@ -54,155 +59,196 @@ export default function NotreHistoire() {
     <PublicLayout>
       <PageSEO titleKey="seo.histoire_title" descKey="seo.histoire_desc" path="/notre-histoire" />
 
-      {/* ── Hero ── */}
-      <section className="relative min-h-[90vh] flex flex-col items-center justify-center pt-24 overflow-hidden">
-        <div className="absolute inset-0 z-0 opacity-10 bg-gradient-to-b from-primary to-transparent" />
-        <div className="z-10 text-center space-y-6 max-w-4xl px-6">
-          <span className="block font-label text-primary tracking-[0.4em] uppercase text-xs opacity-80 mb-4">
-            {v('hero_label', 'heritage_label')}
-          </span>
-          <h1 className="font-headline text-7xl md:text-9xl text-charcoal -tracking-[0.03em] leading-none">
-            {v('hero_titre', 'titre')}
-          </h1>
-          <div className="w-px h-24 bg-primary/30 mx-auto mt-12" />
-        </div>
-        {/* Image tagine — coin inférieur droit */}
-        <div className="absolute bottom-0 right-0 w-1/3 aspect-[4/5] bg-surface-container-low hidden lg:block overflow-hidden">
+      {/* ── Hero sombre arrondi ── */}
+      <section className="px-4 md:px-8 pt-2 pb-16">
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.85, ease: EASE_LUXURY }}
+          className="relative max-w-[1380px] mx-auto rounded-[28px] md:rounded-[34px] overflow-hidden bg-[#141210] min-h-[380px] md:min-h-[460px] flex items-center justify-center px-6 py-20 text-center shadow-editorial"
+        >
           <img
-            src={IMG_HERO}
-            alt="Céramique algérienne"
-            className="w-full h-full object-cover grayscale contrast-125 opacity-40"
+            src={MEDIA.histoireHero}
+            alt="Architecture traditionnelle d'Alger"
+            className="absolute inset-0 w-full h-full object-cover opacity-45"
           />
-        </div>
+          <div className="absolute inset-0 bg-gradient-to-b from-[#141210]/70 via-[#141210]/55 to-[#141210]/90" />
+
+          <div className="relative z-10 max-w-3xl mx-auto">
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.65, delay: 0.1, ease: EASE_LUXURY }}
+              className="flex justify-center mb-5"
+            >
+              <Badge variant="darkGlass">
+                <StarburstIcon className="w-3 h-3 text-[#c3af9a]" />
+                {v('hero_label', 'heritage_label')}
+              </Badge>
+            </motion.div>
+            <motion.h1
+              initial={{ opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.85, delay: 0.18, ease: EASE_LUXURY }}
+              className="font-editorial text-5xl sm:text-7xl md:text-[5rem] text-white font-light leading-[1.03]"
+            >
+              {v('hero_titre', 'titre')}
+            </motion.h1>
+          </div>
+        </motion.div>
       </section>
 
-      {/* ── Section éditoriale ── */}
-      <section className="py-32 md:py-52 px-6 md:px-12 bg-surface">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-y-16">
+      {/* ── Récit éditorial & Arches avec ligne SVG ── */}
+      <section className="relative py-12 md:py-20 overflow-hidden">
+        <ScrollCurveRibbon className="hidden md:block absolute inset-x-0 top-64 h-[480px] z-0" />
 
-          {/* Citation asymétrique gauche */}
-          <div className="md:col-start-2 md:col-span-5">
-            <p className="font-headline text-3xl md:text-5xl leading-tight text-stone-600">
-              {v('intro_citation', 'intro_citation')}
-            </p>
+        <div className="relative z-10 max-w-[1380px] mx-auto px-4 md:px-8 space-y-24">
+          {/* Citation + 2 paragraphes */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+            <RevealText className="lg:col-span-6">
+              <p className="font-editorial text-3xl sm:text-4xl md:text-[2.75rem] leading-[1.18] text-[#141413] font-normal">
+                {v('intro_citation', 'intro_citation')}
+              </p>
+            </RevealText>
+
+            <RevealText delay={0.14} className="lg:col-start-8 lg:col-span-5 space-y-6 text-[15px] leading-relaxed text-[#6e6a65] font-light">
+              <p>{v('intro_p1', 'intro_p1')}</p>
+              <p>{v('intro_p2', 'intro_p2')}</p>
+            </RevealText>
           </div>
 
-          {/* Texte corps droite */}
-          <div className="md:col-start-8 md:col-span-4 space-y-8 font-body text-lg leading-relaxed text-stone-500 font-light">
-            <p>{v('intro_p1', 'intro_p1')}</p>
-            <p>{v('intro_p2', 'intro_p2')}</p>
-          </div>
+          {/* 2 grandes arches photographiques décalées */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-16 items-start">
+            <motion.div
+              initial={{ opacity: 0, y: 36 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.85, ease: EASE_LUXURY }}
+              className="aspect-[4/4.6] rounded-t-[999px] rounded-b-[26px] overflow-hidden shadow-arch bg-[#ecece9]"
+            >
+              <img
+                src={MEDIA.histoireInterior}
+                alt="Intérieur Algiers Gastronomy"
+                loading="lazy"
+                className="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
+              />
+            </motion.div>
 
-          {/* Grille 2 images pleine largeur */}
-          <div className="md:col-span-12 grid grid-cols-1 md:grid-cols-2 gap-12 mt-20">
-            <div className="relative aspect-[3/4] overflow-hidden group">
+            <motion.div
+              initial={{ opacity: 0, y: 36 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.85, delay: 0.16, ease: EASE_LUXURY }}
+              className="aspect-[4/4.6] rounded-t-[999px] rounded-b-[26px] overflow-hidden shadow-arch bg-[#ecece9] md:mt-20"
+            >
               <img
-                src={IMG_INTERIOR}
-                alt="Intérieur du restaurant"
-                className="w-full h-full object-cover grayscale transition-transform duration-1000 group-hover:scale-105"
+                src={MEDIA.histoireChefHands}
+                alt="Gestes du chef en cuisine"
+                loading="lazy"
+                className="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
               />
-              <div className="absolute inset-0 bg-primary/5" />
-            </div>
-            <div className="relative aspect-[3/4] overflow-hidden group md:mt-24">
-              <img
-                src={IMG_CHEF_HANDS}
-                alt="Chef en cuisine"
-                className="w-full h-full object-cover grayscale transition-transform duration-1000 group-hover:scale-105"
-              />
-              <div className="absolute inset-0 bg-primary/5" />
-            </div>
+            </motion.div>
           </div>
 
           {/* L'Essence de la Modernité */}
-          <div className="md:col-start-4 md:col-span-6 mt-32 space-y-12">
-            <h3 className="font-headline text-4xl text-charcoal">
+          <RevealSection className="max-w-3xl mx-auto text-center space-y-6 pt-6">
+            <StarburstIcon spin className="w-5 h-5 text-[#c3af9a] mx-auto" />
+            <h2 className="font-editorial text-4xl sm:text-5xl text-[#141413]">
               {v('modernite_titre', 'modernite_titre')}
-            </h3>
-            <div className="space-y-6 text-stone-500 leading-relaxed text-lg font-body font-light">
+            </h2>
+            <div className="space-y-5 text-[15px] text-[#6e6a65] leading-relaxed font-light">
               <p>{v('modernite_p1', 'modernite_p1')}</p>
               <p>{v('modernite_p2', 'modernite_p2')}</p>
             </div>
-          </div>
-
+          </RevealSection>
         </div>
       </section>
 
-      {/* ── Équipe ── */}
-      <section className="py-32 px-6 md:px-12 bg-[#efeeea]">
-        <div className="max-w-7xl mx-auto">
-
-          <div className="flex flex-col md:flex-row justify-between items-baseline mb-24 gap-6">
-            <div className="space-y-4">
-              <span className="block font-label text-primary tracking-[0.3em] uppercase text-[10px]">
-                {v('collectif_label', 'collectif_label')}
-              </span>
-              <h2 className="font-headline text-5xl md:text-7xl text-charcoal">
+      {/* ── L'Équipe (pilote PocketBase + carte lin doux arrondie) ── */}
+      <RevealSection className="py-12 md:py-20 px-4 md:px-8">
+        <div className="max-w-[1380px] mx-auto rounded-[28px] md:rounded-[34px] bg-[#ecece9] px-6 sm:px-12 md:px-16 py-16 md:py-24">
+          <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 mb-16">
+            <div className="space-y-3">
+              <Badge variant="outline">{v('collectif_label', 'collectif_label')}</Badge>
+              <h2 className="font-editorial text-4xl sm:text-5xl md:text-6xl text-[#141413]">
                 {v('collectif_titre', 'collectif_titre')}
               </h2>
             </div>
-            <div className="max-w-md">
-              <p className="font-body text-stone-500 leading-relaxed">
-                {v('collectif_desc', 'collectif_desc')}
-              </p>
+            <p className="text-[13.5px] text-[#6e6a65] leading-relaxed max-w-md">
+              {v('collectif_desc', 'collectif_desc')}
+            </p>
+          </div>
+
+          <StaggerContainer className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {membres.map((membre, i) => {
+              const photo = membre.img || TEAM_PHOTOS[i % TEAM_PHOTOS.length]
+              return (
+                <StaggerItem key={membre.nom || i}>
+                  <motion.div
+                    whileHover={{ y: -6 }}
+                    transition={{ type: 'spring', stiffness: 300, damping: 24 }}
+                    className="rounded-[24px] bg-white p-6 shadow-[0_12px_32px_rgba(20,18,16,0.05)] h-full flex flex-col"
+                  >
+                    <div className="aspect-[4/4.2] rounded-t-[999px] rounded-b-[18px] overflow-hidden bg-[#ecece9] mb-6">
+                      {photo ? (
+                        <img
+                          src={photo}
+                          alt={membre.nom}
+                          loading="lazy"
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center">
+                          <span className="font-editorial text-5xl text-[#6e6a65]">
+                            {membre.nom?.[0]?.toUpperCase() ?? ''}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                    <h3 className="font-editorial text-2xl text-[#141413]">
+                      {membre.nom}
+                    </h3>
+                    <p className="text-[11px] font-semibold tracking-[0.16em] uppercase text-[#845325] mt-1">
+                      {membre.role}
+                    </p>
+                    <p className="text-[13.5px] text-[#6e6a65] leading-relaxed mt-3 font-light">
+                      {membre.bio}
+                    </p>
+                  </motion.div>
+                </StaggerItem>
+              )
+            })}
+          </StaggerContainer>
+        </div>
+      </RevealSection>
+
+      {/* ── Bannière CTA sombre avec orbes flottants ── */}
+      <RevealSection className="pt-4 pb-24 px-4 md:px-8">
+        <div className="relative max-w-[1380px] mx-auto rounded-[28px] md:rounded-[34px] bg-[#141210] text-white overflow-hidden px-8 sm:px-14 py-16 md:py-20 shadow-editorial">
+          <div className="relative z-10 max-w-xl space-y-6">
+            <h2 className="font-editorial text-4xl sm:text-5xl md:text-6xl font-light leading-[1.08]">
+              {v('cta_titre', 'cta_titre')}
+            </h2>
+            <p className="text-sm text-white/65 leading-relaxed font-light max-w-md">
+              {v('cta_desc', 'cta_desc')}
+            </p>
+            <div className="pt-2">
+              <Button asChild variant="light" size="lg">
+                <Link to="/reservation">
+                  {v('cta_btn', 'cta_btn')}
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              </Button>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-x-12 gap-y-24">
-            {membres.map((membre, i) => (
-              <div key={membre.nom || i} className={`space-y-8 ${membre.offset || OFFSETS[i] || ''}`}>
-                <div className="aspect-square bg-[#e3e2df] overflow-hidden">
-                  {membre.img ? (
-                    <img
-                      src={membre.img}
-                      alt={membre.nom}
-                      className="w-full h-full object-cover grayscale"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center">
-                      <span className="font-headline text-5xl text-stone-400">
-                        {membre.nom?.[0]?.toUpperCase() ?? ''}
-                      </span>
-                    </div>
-                  )}
-                </div>
-                <div className="space-y-2">
-                  <h4 className="font-headline text-2xl">{membre.nom}</h4>
-                  <p className="font-label text-xs tracking-widest text-primary uppercase">{membre.role}</p>
-                  <p className="text-sm text-stone-500 leading-relaxed pt-4">{membre.bio}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-
-        </div>
-      </section>
-
-      {/* ── CTA ── */}
-      <section className="py-52 px-6 text-center bg-surface relative overflow-hidden">
-        {/* Watermark typographique */}
-        <div className="absolute inset-0 z-0 opacity-5 flex items-center justify-center pointer-events-none">
-          <span className="font-headline text-[30vw] whitespace-nowrap -tracking-widest select-none">
-            GASTRONOMY
-          </span>
-        </div>
-        <div className="relative z-10 max-w-2xl mx-auto space-y-12">
-          <h2 className="font-headline text-5xl md:text-7xl leading-tight">
-            {v('cta_titre', 'cta_titre')}
-          </h2>
-          <p className="font-body text-lg text-stone-400 font-light">
-            {v('cta_desc', 'cta_desc')}
-          </p>
-          <div className="pt-8">
-            <Link
-              to="/reservation"
-              className="inline-block bg-primary text-white px-16 py-6 font-label tracking-widest uppercase text-sm hover:bg-primary-container transition-all duration-500"
-            >
-              {v('cta_btn', 'cta_btn')}
-            </Link>
+          <div className="hidden lg:block absolute inset-y-0 right-0 w-[44%] pointer-events-none">
+            <FloatingOrb src={MEDIA.orbs[0].src} alt={MEDIA.orbs[0].alt} sizeClass="w-28 h-28" positionClass="top-6 right-[22%]" floatY={8} duration={6} />
+            <FloatingOrb src={MEDIA.orbs[3].src} alt={MEDIA.orbs[3].alt} sizeClass="w-20 h-20" positionClass="top-[45%] right-[8%]" floatY={10} duration={5.5} delay={0.15} />
+            <FloatingOrb src={MEDIA.orbs[5].src} alt={MEDIA.orbs[5].alt} sizeClass="w-24 h-24" positionClass="bottom-5 right-[34%]" floatY={7} duration={6.4} delay={0.25} />
           </div>
         </div>
-      </section>
-
+      </RevealSection>
     </PublicLayout>
   )
 }
