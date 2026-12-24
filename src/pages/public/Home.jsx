@@ -58,16 +58,16 @@ const FALLBACK_CATEGORIES = [
   { id: 'thes', nom: 'Thés & Élixirs', count: 4, image: MEDIA.catThes },
 ]
 
-// Disposition organique de la constellation d'orbes (inspirée de la maquette)
+// Disposition organique de la constellation d'orbes (propriétés logiques end-* pour miroir automatique en RTL)
 const ORB_LAYOUT = [
-  { sizeClass: 'w-24 h-24 md:w-28 md:h-28', positionClass: 'top-3 right-[18%]', floatY: 8, duration: 5.8, delay: 0.05 },
-  { sizeClass: 'w-12 h-12 md:w-14 md:h-14', positionClass: 'top-[32%] right-[6%]', floatY: 6, duration: 4.8, delay: 0.2 },
-  { sizeClass: 'w-24 h-24 md:w-28 md:h-28', positionClass: 'top-[40%] right-[36%]', floatY: 11, duration: 6.6, delay: 0.12 },
-  { sizeClass: 'w-14 h-14 md:w-16 md:h-16', positionClass: 'top-[44%] right-[21%]', floatY: 7, duration: 5.4, delay: 0.3 },
-  { sizeClass: 'w-20 h-20 md:w-24 md:h-24', positionClass: 'bottom-[8%] right-[2%]', floatY: 9, duration: 6.2, delay: 0.18 },
-  { sizeClass: 'w-16 h-16 md:w-20 md:h-20', positionClass: 'bottom-[4%] right-[24%]', floatY: 8, duration: 5.2, delay: 0.25 },
-  { sizeClass: 'w-28 h-28 md:w-32 md:h-32', positionClass: '-bottom-10 right-[38%]', floatY: 6, duration: 7.0, delay: 0.1 },
-  { sizeClass: 'w-11 h-11 md:w-12 md:h-12', positionClass: 'bottom-[14%] right-[56%]', floatY: 7, duration: 4.9, delay: 0.35 },
+  { sizeClass: 'w-24 h-24 md:w-28 md:h-28', positionClass: 'top-3 end-[18%]', floatY: 8, duration: 5.8, delay: 0.05 },
+  { sizeClass: 'w-12 h-12 md:w-14 md:h-14', positionClass: 'top-[32%] end-[6%]', floatY: 6, duration: 4.8, delay: 0.2 },
+  { sizeClass: 'w-24 h-24 md:w-28 md:h-28', positionClass: 'top-[40%] end-[36%]', floatY: 11, duration: 6.6, delay: 0.12 },
+  { sizeClass: 'w-14 h-14 md:w-16 md:h-16', positionClass: 'top-[44%] end-[21%]', floatY: 7, duration: 5.4, delay: 0.3 },
+  { sizeClass: 'w-20 h-20 md:w-24 md:h-24', positionClass: 'bottom-[8%] end-[2%]', floatY: 9, duration: 6.2, delay: 0.18 },
+  { sizeClass: 'w-16 h-16 md:w-20 md:h-20', positionClass: 'bottom-[4%] end-[24%]', floatY: 8, duration: 5.2, delay: 0.25 },
+  { sizeClass: 'w-28 h-28 md:w-32 md:h-32', positionClass: '-bottom-10 end-[38%]', floatY: 6, duration: 7.0, delay: 0.1 },
+  { sizeClass: 'w-11 h-11 md:w-12 md:h-12', positionClass: 'bottom-[14%] end-[56%]', floatY: 7, duration: 4.9, delay: 0.35 },
 ]
 
 function getDefaultDate() {
@@ -152,7 +152,8 @@ export default function Home() {
 
   const scrollCategories = (dir) => {
     if (!catRailRef.current) return
-    catRailRef.current.scrollBy({ left: dir * 320, behavior: 'smooth' })
+    const isRtl = i18n.language.startsWith('ar')
+    catRailRef.current.scrollBy({ left: (isRtl ? -dir : dir) * 320, behavior: 'smooth' })
   }
 
   const handleNewsletterSubmit = (e) => {
@@ -260,7 +261,7 @@ export default function Home() {
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-[1.35fr_1.05fr_0.85fr_0.95fr_auto] items-center gap-2 md:gap-0">
 
                 {/* Segment 1 — Expérience (Shadcn Select) */}
-                <div className="flex flex-col text-left px-4 md:px-6 py-2 rounded-2xl md:rounded-full hover:bg-[#faf9f7] transition-colors md:border-r md:border-black/[0.08]">
+                <div className="flex flex-col text-start px-4 md:px-6 py-2 rounded-2xl md:rounded-full hover:bg-[#faf9f7] transition-colors md:border-e md:border-black/[0.08]">
                   <span className="flex items-center gap-1.5 text-[10px] font-medium tracking-[0.12em] uppercase text-[#6e6a65] mb-0.5">
                     <Sparkles className="w-3 h-3 text-[#c3af9a]" />
                     {t('home.bar_experience_label')}
@@ -278,7 +279,7 @@ export default function Home() {
                 </div>
 
                 {/* Segment 2 — Date (Shadcn Popover + Calendar DatePicker) */}
-                <div className="flex flex-col text-left px-4 md:px-5 py-2 rounded-2xl md:rounded-full hover:bg-[#faf9f7] transition-colors md:border-r md:border-black/[0.08]">
+                <div className="flex flex-col text-start px-4 md:px-5 py-2 rounded-2xl md:rounded-full hover:bg-[#faf9f7] transition-colors md:border-e md:border-black/[0.08]">
                   <span className="flex items-center gap-1.5 text-[10px] font-medium tracking-[0.12em] uppercase text-[#6e6a65] mb-0.5">
                     <Calendar className="w-3 h-3 text-[#c3af9a]" />
                     {t('home.bar_date_label')}
@@ -294,7 +295,7 @@ export default function Home() {
                 </div>
 
                 {/* Segment 3 — Service / Heure (Shadcn TimePicker) */}
-                <div className="flex flex-col text-left px-4 md:px-5 py-2 rounded-2xl md:rounded-full hover:bg-[#faf9f7] transition-colors md:border-r md:border-black/[0.08]">
+                <div className="flex flex-col text-start px-4 md:px-5 py-2 rounded-2xl md:rounded-full hover:bg-[#faf9f7] transition-colors md:border-e md:border-black/[0.08]">
                   <span className="flex items-center gap-1.5 text-[10px] font-medium tracking-[0.12em] uppercase text-[#6e6a65] mb-0.5">
                     <Clock className="w-3 h-3 text-[#c3af9a]" />
                     {t('home.bar_heure_label')}
@@ -308,7 +309,7 @@ export default function Home() {
                 </div>
 
                 {/* Segment 4 — Couverts (Shadcn Select) */}
-                <div className="flex flex-col text-left px-4 md:px-5 py-2 rounded-2xl md:rounded-full hover:bg-[#faf9f7] transition-colors">
+                <div className="flex flex-col text-start px-4 md:px-5 py-2 rounded-2xl md:rounded-full hover:bg-[#faf9f7] transition-colors">
                   <span className="flex items-center gap-1.5 text-[10px] font-medium tracking-[0.12em] uppercase text-[#6e6a65] mb-0.5">
                     <Users className="w-3 h-3 text-[#c3af9a]" />
                     {t('home.bar_guests_label')}
@@ -331,7 +332,7 @@ export default function Home() {
                 </div>
 
                 {/* Bouton circulaire noir */}
-                <div className="sm:col-span-2 md:col-span-1 flex justify-end md:pl-2">
+                <div className="sm:col-span-2 md:col-span-1 flex justify-end md:ps-2">
                   <motion.button
                     type="submit"
                     aria-label={t('home.bar_search_aria')}
@@ -343,7 +344,7 @@ export default function Home() {
                     <span className="md:hidden text-[11px] font-medium tracking-[0.16em] uppercase">
                       {t('nav.reserver')}
                     </span>
-                    <ArrowRight className="w-4 h-4" strokeWidth={1.8} />
+                    <ArrowRight className="w-4 h-4 rtl:rotate-180" strokeWidth={1.8} />
                   </motion.button>
                 </div>
               </div>
@@ -371,7 +372,7 @@ export default function Home() {
          ══════════════════════════════════════════════════════════════ */}
       <section className="relative py-14 md:py-24 overflow-hidden">
         {/* Ligne courbe organique animée au scroll */}
-        <ScrollCurveRibbon className="hidden md:block absolute inset-x-0 top-24 h-[480px] z-0" />
+        <ScrollCurveRibbon className="hidden md:block absolute inset-x-0 top-24 h-[480px] z-0 rtl:-scale-x-100" />
 
         <div className="relative z-10 max-w-[1380px] mx-auto px-4 md:px-8">
           {/* En-tête asymétrique */}
@@ -428,7 +429,7 @@ export default function Home() {
           </div>
 
           {/* Repères minimalistes sous les arches */}
-          <div className="mt-12 flex items-center gap-2.5 md:pl-36">
+          <div className="mt-12 flex items-center gap-2.5 md:ps-36">
             <span className="w-8 h-[2px] rounded-full bg-[#141413]" />
             <span className="w-5 h-[2px] rounded-full bg-[#141413]/20" />
             <span className="w-5 h-[2px] rounded-full bg-[#141413]/20" />
@@ -489,7 +490,7 @@ export default function Home() {
               className="group inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.18em] uppercase text-[#141413] hover:text-[#845325] transition-colors"
             >
               <span>{t('home.browse_all')}</span>
-              <ArrowRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-1" />
+              <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180 transition-transform duration-300 group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />
             </Link>
 
             <div className="flex items-center gap-2">
@@ -500,7 +501,7 @@ export default function Home() {
                 onClick={() => scrollCategories(-1)}
                 aria-label="Catégories précédentes"
               >
-                <ArrowLeft className="w-4 h-4" />
+                <ArrowLeft className="w-4 h-4 rtl:rotate-180" />
               </Button>
               <Button
                 type="button"
@@ -509,7 +510,7 @@ export default function Home() {
                 onClick={() => scrollCategories(1)}
                 aria-label="Catégories suivantes"
               >
-                <ArrowRight className="w-4 h-4" />
+                <ArrowRight className="w-4 h-4 rtl:rotate-180" />
               </Button>
             </div>
           </div>
@@ -523,7 +524,7 @@ export default function Home() {
         <div className="relative max-w-[1380px] mx-auto rounded-[28px] md:rounded-[34px] bg-[#141210] text-white overflow-hidden px-7 sm:px-12 md:px-16 py-14 md:py-20 min-h-[380px] md:min-h-[420px] flex items-center shadow-editorial">
           {/* Halo ambiant discret */}
           <div
-            className="pointer-events-none absolute -top-24 -left-24 w-96 h-96 rounded-full opacity-25 blur-3xl"
+            className="pointer-events-none absolute -top-24 -start-24 w-96 h-96 rounded-full opacity-25 blur-3xl"
             style={{ background: 'radial-gradient(circle, #c3af9a 0%, transparent 70%)' }}
           />
 
@@ -550,8 +551,8 @@ export default function Home() {
             </RevealText>
           </div>
 
-          {/* Constellation d'orbes flottants à droite (desktop & tablette) */}
-          <div className="hidden lg:block absolute inset-y-0 right-0 w-[52%] pointer-events-none">
+          {/* Constellation d'orbes flottants côté opposé au texte (droite en LTR, gauche en RTL) */}
+          <div className="hidden lg:block absolute inset-y-0 end-0 w-[52%] pointer-events-none">
             {ORB_LAYOUT.map((orb, i) => (
               <FloatingOrb
                 key={orb.positionClass}
@@ -603,13 +604,14 @@ export default function Home() {
               className="group inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.18em] uppercase text-[#141413] hover:text-[#845325] transition-colors"
             >
               <span>{t('home.journal_all')}</span>
-              <ArrowRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-1" />
+              <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180 transition-transform duration-300 group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />
             </Link>
             <Link
               to="/contact"
-              className="text-[11px] font-medium tracking-[0.16em] uppercase text-[#6e6a65] hover:text-[#141413] transition-colors"
+              className="inline-flex items-center gap-1.5 text-[11px] font-medium tracking-[0.16em] uppercase text-[#6e6a65] hover:text-[#141413] transition-colors"
             >
-              {t('nav.contact')} →
+              <span>{t('nav.contact')}</span>
+              <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
             </Link>
           </div>
         </div>
@@ -655,7 +657,7 @@ export default function Home() {
                     onSubmit={handleNewsletterSubmit}
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
-                    className="flex items-center bg-white rounded-full p-1.5 pl-5 shadow-sm focus-within:ring-2 focus-within:ring-[#141413]/15 transition-shadow"
+                    className="flex items-center bg-white rounded-full p-1.5 ps-5 shadow-sm focus-within:ring-2 focus-within:ring-[#141413]/15 transition-shadow"
                   >
                     <input
                       type="email"
@@ -672,7 +674,7 @@ export default function Home() {
                       aria-label="S'inscrire"
                       className="w-9 h-9 rounded-full bg-[#141413] text-white flex items-center justify-center shrink-0 hover:bg-[#2c2a27] transition-colors cursor-pointer"
                     >
-                      <ArrowRight className="w-4 h-4" />
+                      <ArrowRight className="w-4 h-4 rtl:rotate-180" />
                     </motion.button>
                   </motion.form>
                 )}
@@ -680,7 +682,7 @@ export default function Home() {
             </div>
 
             {/* Réseaux & accès directs */}
-            <div className="md:pl-6">
+            <div className="md:ps-6">
               <p className="text-[13px] font-medium text-[#141413] mb-3.5">
                 {t('home.tuned_social_label')}
               </p>

@@ -64,9 +64,19 @@
     color: var(--color-ink);
     font-family: "Plus Jakarta Sans", "Manrope", system-ui, sans-serif;
     scroll-behavior: smooth;
+    scrollbar-gutter: stable;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    overflow-x: hidden;
+    overflow-x: clip;
+  }
+
+  /* Empêche le scroll-lock Radix (Select, Dialog) de décaler la page horizontalement */
+  html body[data-scroll-locked] {
+    margin-right: 0 !important;
+    margin-left: 0 !important;
+    padding-right: 0 !important;
+    padding-left: 0 !important;
+    --removed-body-scroll-bar-size: 0px !important;
   }
 
   h1, h2, h3, h4, h5, h6 {

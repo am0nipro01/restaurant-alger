@@ -156,7 +156,7 @@ export default function Menu() {
                       className="absolute inset-0 rounded-full bg-[#141413]"
                     />
                   )}
-                  <span className="relative z-10">Toute la carte ({items.length})</span>
+                  <span className="relative z-10">{t('menu.toute_carte')} ({items.length})</span>
                 </button>
 
                 {categories.map((cat) => {
@@ -190,7 +190,7 @@ export default function Menu() {
                 <Button asChild size="sm">
                   <Link to="/reservation">
                     {t('nav.reserver')}
-                    <ArrowRight className="w-3.5 h-3.5" />
+                    <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
                   </Link>
                 </Button>
               </div>
@@ -220,7 +220,7 @@ export default function Menu() {
                               className="w-full h-full object-cover"
                             />
                             <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
-                            <span className="absolute bottom-4 left-5 rounded-full bg-white/90 backdrop-blur-md px-3.5 py-1 text-[10px] font-semibold tracking-[0.14em] uppercase text-[#141413]">
+                            <span className="absolute bottom-4 start-5 rounded-full bg-white/90 backdrop-blur-md px-3.5 py-1 text-[10px] font-semibold tracking-[0.14em] uppercase text-[#141413]">
                               {catItems.length} {t('home.browse_dishes_count')}
                             </span>
                           </div>
@@ -328,7 +328,7 @@ export default function Menu() {
                 <Button asChild size="lg">
                   <Link to="/reservation">
                     {t('home.cta_reserver')}
-                    <ArrowRight className="w-4 h-4" />
+                    <ArrowRight className="w-4 h-4 rtl:rotate-180" />
                   </Link>
                 </Button>
               </div>

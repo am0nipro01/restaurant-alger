@@ -13,15 +13,15 @@ export function Calendar({
       showOutsideDays={showOutsideDays}
       className={cn('p-1 select-none font-modern', className)}
       classNames={{
-        months: 'flex flex-col sm:flex-row gap-4',
-        month: 'space-y-4',
-        month_caption: 'relative flex items-center justify-center pt-1 pb-2',
-        caption_label: 'font-editorial text-xl font-medium capitalize text-[#141413]',
-        nav: 'flex items-center',
+        months: 'relative flex flex-col sm:flex-row gap-4',
+        month: 'space-y-3',
+        month_caption: 'flex h-9 items-center justify-center px-9',
+        caption_label: 'font-editorial text-xl font-medium capitalize text-[#141413] leading-none',
+        nav: 'absolute inset-x-0 top-0 h-9 flex items-center justify-between pointer-events-none z-10',
         button_previous:
-          'absolute left-1 top-1 h-8 w-8 rounded-full border border-black/10 bg-white flex items-center justify-center text-[#141413] hover:bg-[#ecece9] transition-colors cursor-pointer z-10',
+          'pointer-events-auto h-9 w-9 rounded-full border-0 bg-transparent flex items-center justify-center text-[#141413]/75 hover:text-[#141413] hover:bg-[#ecece9] transition-colors cursor-pointer focus:outline-none',
         button_next:
-          'absolute right-1 top-1 h-8 w-8 rounded-full border border-black/10 bg-white flex items-center justify-center text-[#141413] hover:bg-[#ecece9] transition-colors cursor-pointer z-10',
+          'pointer-events-auto h-9 w-9 rounded-full border-0 bg-transparent flex items-center justify-center text-[#141413]/75 hover:text-[#141413] hover:bg-[#ecece9] transition-colors cursor-pointer focus:outline-none',
         month_grid: 'w-full border-collapse',
         weekdays: 'grid grid-cols-7 mb-1',
         weekday:
@@ -43,9 +43,9 @@ export function Calendar({
       components={{
         Chevron: ({ orientation, ...chevronProps }) =>
           orientation === 'left' ? (
-            <ChevronLeft className="h-4 w-4" {...chevronProps} />
+            <ChevronLeft className="h-4 w-4 rtl:rotate-180" strokeWidth={1.8} {...chevronProps} />
           ) : (
-            <ChevronRight className="h-4 w-4" {...chevronProps} />
+            <ChevronRight className="h-4 w-4 rtl:rotate-180" strokeWidth={1.8} {...chevronProps} />
           ),
       }}
       {...props}

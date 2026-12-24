@@ -30,7 +30,7 @@ export default function ReservationConfirmation() {
             <Button asChild>
               <Link to="/reservation">
                 {t('confirmation.lien')}
-                <ArrowRight className="w-4 h-4" />
+                <ArrowRight className="w-4 h-4 rtl:rotate-180" />
               </Link>
             </Button>
           </div>
@@ -76,7 +76,7 @@ export default function ReservationConfirmation() {
           </div>
 
           {/* Carte récapitulative lin doux */}
-          <div className="rounded-[28px] bg-[#ecece9] p-8 sm:p-10 text-left space-y-6">
+          <div className="rounded-[28px] bg-[#ecece9] p-8 sm:p-10 text-start space-y-6">
             <p className="text-[11px] font-semibold tracking-[0.18em] uppercase text-[#845325] pb-4 border-b border-black/[0.08]">
               {t('confirmation.details_label')}
             </p>
@@ -122,7 +122,7 @@ export default function ReservationConfirmation() {
             <Button asChild>
               <Link to="/menu">
                 {t('home.cta_carte')}
-                <ArrowRight className="w-4 h-4" />
+                <ArrowRight className="w-4 h-4 rtl:rotate-180" />
               </Link>
             </Button>
             <Button asChild variant="outline">

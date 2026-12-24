@@ -104,7 +104,7 @@ export default function Navbar() {
         {/* Actions droite */}
         <div className="flex items-center gap-2.5 md:gap-4">
           {/* Langues — desktop */}
-          <div className="hidden lg:flex items-center gap-1.5 text-[11px] font-medium tracking-[0.12em] text-[#141413]/40 pr-2 border-r border-black/10">
+          <div className="hidden lg:flex items-center gap-1.5 text-[11px] font-medium tracking-[0.12em] text-[#141413]/40 pe-2 border-e border-black/10">
             {LANGS.map((lang, idx) => {
               const selected = i18n.language.startsWith(lang.code)
               return (

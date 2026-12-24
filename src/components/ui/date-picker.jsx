@@ -46,8 +46,8 @@ export function DatePicker({
           type="button"
           className={cn(
             bare
-              ? 'flex w-full items-center justify-between gap-2 bg-transparent p-0 text-left text-[13px] font-semibold text-[#141413] focus:outline-none cursor-pointer'
-              : 'flex h-12 w-full items-center justify-between gap-2 rounded-2xl border border-[#141413]/12 bg-[#faf9f7] px-4 py-2 text-left text-sm transition-all duration-200 hover:border-[#141413]/25 focus:border-[#141413]/45 focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#141413]/5 cursor-pointer',
+              ? 'flex w-full items-center justify-between gap-2 bg-transparent p-0 text-start text-[13px] font-semibold text-[#141413] focus:outline-none cursor-pointer'
+              : 'flex h-12 w-full items-center justify-between gap-2 rounded-2xl border border-[#141413]/12 bg-[#faf9f7] px-4 py-2 text-start text-sm transition-all duration-200 hover:border-[#141413]/25 focus:border-[#141413]/45 focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#141413]/5 cursor-pointer',
             !selected && 'text-[#6e6a65] font-normal',
             className
           )}

@@ -68,6 +68,7 @@ export default function AdminLayout({ children, fullHeight = false }) {
   return (
     <MotionConfig reducedMotion="user">
       <div
+        dir="ltr"
         className={
           fullHeight
             ? 'h-screen flex flex-col overflow-hidden bg-[#faf9f7] text-[#141413] font-modern'

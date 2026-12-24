@@ -268,7 +268,7 @@ export default function Contact() {
                 <Button asChild size="lg">
                   <Link to="/reservation">
                     {t('contact.resa_btn')}
-                    <ArrowRight className="w-4 h-4" />
+                    <ArrowRight className="w-4 h-4 rtl:rotate-180" />
                   </Link>
                 </Button>
                 {info?.instagram && (
@@ -359,7 +359,7 @@ export default function Contact() {
               <Button asChild variant="light" size="lg">
                 <Link to="/reservation">
                   {t('contact.resa_btn')}
-                  <ArrowRight className="w-4 h-4" />
+                  <ArrowRight className="w-4 h-4 rtl:rotate-180" />
                 </Link>
               </Button>
             )}

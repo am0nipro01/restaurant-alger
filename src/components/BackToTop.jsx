@@ -30,7 +30,7 @@ export default function BackToTop() {
           transition={{ duration: 0.35, ease: EASE_LUXURY }}
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
           aria-label="Retour en haut"
-          className="fixed bottom-7 right-7 z-40 w-11 h-11 rounded-full bg-[#141413] text-white flex items-center justify-center shadow-editorial hover:bg-[#2c2a27] cursor-pointer"
+          className="fixed bottom-7 end-7 z-40 w-11 h-11 rounded-full bg-[#141413] text-white flex items-center justify-center shadow-editorial hover:bg-[#2c2a27] cursor-pointer"
         >
           <ArrowUp className="w-4 h-4" strokeWidth={1.8} />
         </motion.button>

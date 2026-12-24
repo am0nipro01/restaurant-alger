@@ -100,7 +100,7 @@ export default function NotreHistoire() {
 
       {/* ── Récit éditorial & Arches avec ligne SVG ── */}
       <section className="relative py-12 md:py-20 overflow-hidden">
-        <ScrollCurveRibbon className="hidden md:block absolute inset-x-0 top-64 h-[480px] z-0" />
+        <ScrollCurveRibbon className="hidden md:block absolute inset-x-0 top-64 h-[480px] z-0 rtl:-scale-x-100" />
 
         <div className="relative z-10 max-w-[1380px] mx-auto px-4 md:px-8 space-y-24">
           {/* Citation + 2 paragraphes */}
@@ -236,16 +236,16 @@ export default function NotreHistoire() {
               <Button asChild variant="light" size="lg">
                 <Link to="/reservation">
                   {v('cta_btn', 'cta_btn')}
-                  <ArrowRight className="w-4 h-4" />
+                  <ArrowRight className="w-4 h-4 rtl:rotate-180" />
                 </Link>
               </Button>
             </div>
           </div>
 
-          <div className="hidden lg:block absolute inset-y-0 right-0 w-[44%] pointer-events-none">
-            <FloatingOrb src={MEDIA.orbs[0].src} alt={MEDIA.orbs[0].alt} sizeClass="w-28 h-28" positionClass="top-6 right-[22%]" floatY={8} duration={6} />
-            <FloatingOrb src={MEDIA.orbs[3].src} alt={MEDIA.orbs[3].alt} sizeClass="w-20 h-20" positionClass="top-[45%] right-[8%]" floatY={10} duration={5.5} delay={0.15} />
-            <FloatingOrb src={MEDIA.orbs[5].src} alt={MEDIA.orbs[5].alt} sizeClass="w-24 h-24" positionClass="bottom-5 right-[34%]" floatY={7} duration={6.4} delay={0.25} />
+          <div className="hidden lg:block absolute inset-y-0 end-0 w-[44%] pointer-events-none">
+            <FloatingOrb src={MEDIA.orbs[0].src} alt={MEDIA.orbs[0].alt} sizeClass="w-28 h-28" positionClass="top-6 end-[22%]" floatY={8} duration={6} />
+            <FloatingOrb src={MEDIA.orbs[3].src} alt={MEDIA.orbs[3].alt} sizeClass="w-20 h-20" positionClass="top-[45%] end-[8%]" floatY={10} duration={5.5} delay={0.15} />
+            <FloatingOrb src={MEDIA.orbs[5].src} alt={MEDIA.orbs[5].alt} sizeClass="w-24 h-24" positionClass="bottom-5 end-[34%]" floatY={7} duration={6.4} delay={0.25} />
           </div>
         </div>
       </RevealSection>
