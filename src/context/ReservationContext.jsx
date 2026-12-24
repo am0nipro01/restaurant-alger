@@ -11,9 +11,12 @@ export function ReservationProvider({ children }) {
     try {
       const res = await pb.collection('reservations').getList(1, 1, {
         filter: "statut = 'en_attente'",
+        requestKey: null,
       })
       setEnAttenteCount(res.totalItems)
-    } catch (_) {}
+    } catch {
+      // Silencieux — évite les erreurs en cas de changement de rôle en cours
+    }
   }
 
   useEffect(() => {

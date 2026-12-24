@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { useAuth } from '../../hooks/useAuth'
 
 const LANGS = [
   { code: 'fr', label: 'FR' },
@@ -11,6 +12,8 @@ const LANGS = [
 export default function Navbar() {
   const { t, i18n } = useTranslation()
   const location = useLocation()
+  const navigate = useNavigate()
+  const { role, switchRole } = useAuth()
   const [open, setOpen] = useState(false)
 
   const isActive = (path) =>
@@ -22,6 +25,14 @@ export default function Navbar() {
     { to: '/notre-histoire', label: t('nav.histoire') },
     { to: '/contact', label: t('nav.contact') },
   ]
+
+  const handleOpenDashboard = () => {
+    setOpen(false)
+    if (role !== 'admin') {
+      switchRole('admin')
+    }
+    navigate('/admin/reservations')
+  }
 
   return (
     <nav className="fixed top-0 w-full z-50 bg-[#faf9f5]/90 backdrop-blur-sm flex justify-between items-center px-6 md:px-12 py-5 border-b border-black/5">
@@ -82,16 +93,17 @@ export default function Navbar() {
           {t('nav.reserver')}
         </Link>
 
-        {/* Bouton Dashboard — desktop uniquement */}
-        <Link
-          to="/admin/reservations"
-          className="hidden lg:flex items-center gap-2 border border-black/10 text-charcoal/50 px-5 py-2.5 font-label text-[10px] tracking-[0.25em] uppercase hover:border-black/30 hover:text-charcoal transition-all duration-300"
+        {/* Bouton Dashboard — accès direct compte Administrateur (desktop) */}
+        <button
+          type="button"
+          onClick={handleOpenDashboard}
+          className="hidden lg:flex items-center gap-2 border border-black/10 text-charcoal/60 px-5 py-2.5 font-label text-[10px] tracking-[0.25em] uppercase hover:border-primary hover:text-primary transition-all duration-300 cursor-pointer"
         >
           <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="square">
             <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
           </svg>
           Dashboard
-        </Link>
+        </button>
 
         {/* Burger — mobile + tablette (< lg) */}
         <button
@@ -133,17 +145,17 @@ export default function Navbar() {
             </Link>
           ))}
 
-          {/* Lien Dashboard */}
-          <Link
-            to="/admin/reservations"
-            onClick={() => setOpen(false)}
-            className="flex items-center gap-2 font-label tracking-[0.2em] uppercase text-[11px] text-stone-400 hover:text-primary transition-colors pt-1"
+          {/* Lien Dashboard — accès direct compte Administrateur */}
+          <button
+            type="button"
+            onClick={handleOpenDashboard}
+            className="flex items-center gap-2 font-label tracking-[0.2em] uppercase text-[11px] text-stone-400 hover:text-primary transition-colors pt-1 text-left cursor-pointer"
           >
             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="square">
               <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
             </svg>
             Dashboard
-          </Link>
+          </button>
 
           {/* Langue — mobile/tablette */}
           <div className="flex items-center gap-4 pt-4 border-t border-black/5">

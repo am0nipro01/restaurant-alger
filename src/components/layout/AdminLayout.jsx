@@ -33,9 +33,9 @@ const IconGrid = () => (
     <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
   </svg>
 )
-const IconLogout = () => (
-  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square">
-    <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+const IconSwitch = () => (
+  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="square">
+    <polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 014-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 01-4 4H3"/>
   </svg>
 )
 const IconPhone = () => (
@@ -49,20 +49,23 @@ const IconExternalLink = () => (
   </svg>
 )
 
+const ADMIN_ONLY_ROUTES = ['/admin/menu', '/admin/contenu', '/admin/contact']
+
 const navLinks = [
-  { href: '/admin/reservations', label: 'Réserv.',  icon: <IconCalendar />, roles: ['admin', 'manager'] },
-  { href: '/admin/plan-de-salle',label: 'Floor',    icon: <IconGrid />,     roles: ['admin', 'manager'] },
-  { href: '/admin/menu',         label: 'Menu',     icon: <IconMenu />,     roles: ['admin'] },
-  { href: '/admin/contenu',      label: 'Contenu',  icon: <IconEdit />,     roles: ['admin'] },
-  { href: '/admin/contact',      label: 'Contact',  icon: <IconPhone />,    roles: ['admin'] },
+  { href: '/admin/reservations',  label: 'Réserv.',  icon: <IconCalendar />, roles: ['admin', 'manager'] },
+  { href: '/admin/plan-de-salle', label: 'Floor',    icon: <IconGrid />,     roles: ['admin', 'manager'] },
+  { href: '/admin/menu',          label: 'Menu',     icon: <IconMenu />,     roles: ['admin'] },
+  { href: '/admin/contenu',       label: 'Contenu',  icon: <IconEdit />,     roles: ['admin'] },
+  { href: '/admin/contact',       label: 'Contact',  icon: <IconPhone />,    roles: ['admin'] },
 ]
 
 export default function AdminLayout({ children, fullHeight = false }) {
-  const { logout, user, role } = useAuth()
+  const { role, switching, switchRole } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
   const { enAttenteCount } = useReservationContext()
   const [mobileBlocked, setMobileBlocked] = useState(isMobilePhone)
+  const [switchError, setSwitchError]     = useState(null)
 
   useEffect(() => {
     const check = () => setMobileBlocked(isMobilePhone())
@@ -70,9 +73,19 @@ export default function AdminLayout({ children, fullHeight = false }) {
     return () => window.removeEventListener('resize', check)
   }, [])
 
-  const handleLogout = () => {
-    logout()
-    navigate('/admin')
+  const isManager = role === 'manager'
+
+  const handleToggleRole = async () => {
+    const targetRole = isManager ? 'admin' : 'manager'
+    setSwitchError(null)
+    if (targetRole === 'manager' && ADMIN_ONLY_ROUTES.includes(location.pathname)) {
+      navigate('/admin/reservations', { replace: true })
+    }
+    const res = await switchRole(targetRole)
+    if (!res.success) {
+      setSwitchError(res.message)
+      setTimeout(() => setSwitchError(null), 4000)
+    }
   }
 
   const visibleLinks = navLinks.filter(link => link.roles.includes(role))
@@ -94,11 +107,17 @@ export default function AdminLayout({ children, fullHeight = false }) {
         <p className="font-['Manrope'] text-[10px] font-bold tracking-[0.2em] uppercase text-[#845325] mt-8">
           Utilisez une tablette ou un ordinateur
         </p>
+        <Link
+          to="/"
+          className="mt-6 border border-[#845325] text-[#845325] px-6 py-2.5 font-['Manrope'] text-[10px] font-bold tracking-[0.2em] uppercase hover:bg-[#845325] hover:text-white transition-colors"
+        >
+          Retour au site
+        </Link>
         <div className="w-10 h-px bg-[#845325] mt-8 mx-auto" />
       </div>}
 
       {/* ── Top bar fixe ── */}
-      <header className="fixed top-0 left-0 right-0 h-14 z-50 flex items-center justify-between px-8 bg-[#faf9f5]/90 backdrop-blur-xl border-b border-[#1b1c1a]/5">
+      <header className="fixed top-0 left-0 right-0 h-14 z-50 flex items-center justify-between px-6 md:px-8 bg-[#faf9f5]/90 backdrop-blur-xl border-b border-[#1b1c1a]/5">
         <div className="flex items-center gap-3">
           <h1 className="font-['Noto_Serif'] text-sm font-bold text-[#1b1c1a] tracking-tight">
             ALGIERS GASTRONOMY
@@ -109,7 +128,7 @@ export default function AdminLayout({ children, fullHeight = false }) {
           </span>
         </div>
 
-        <div className="flex items-center gap-5">
+        <div className="flex items-center gap-4 md:gap-5">
           <Link
             to="/"
             className="flex items-center gap-1.5 font-['Manrope'] text-[10px] font-bold tracking-widest uppercase text-[#51443b]/60 hover:text-[#845325] transition-colors duration-200"
@@ -118,27 +137,65 @@ export default function AdminLayout({ children, fullHeight = false }) {
             Site
           </Link>
 
+          <div className="w-px h-4 bg-[#d6c3b6]/60" />
+
+          {/* Rôle actif */}
           <div className="flex items-center gap-2">
-            <div className="w-7 h-7 bg-[#e9e8e4] flex items-center justify-center text-[#845325] text-[10px] font-bold font-['Manrope']">
-              {user?.email?.[0]?.toUpperCase() ?? 'A'}
+            <div
+              className={`w-7 h-7 flex items-center justify-center text-[10px] font-bold font-['Manrope'] ${
+                isManager
+                  ? 'bg-[#e9e8e4] text-[#51443b]'
+                  : 'bg-[#845325] text-white'
+              }`}
+            >
+              {isManager ? 'M' : 'A'}
             </div>
             <span className="font-['Manrope'] text-[10px] font-bold uppercase tracking-wider text-[#1b1c1a]">
-              {role === 'manager' ? 'Manager' : 'Admin'}
+              {isManager ? 'Manager' : 'Admin'}
             </span>
           </div>
 
+          {/* Switch Administrateur ↔ Manager */}
           <button
-            onClick={handleLogout}
-            className="flex items-center gap-1.5 font-['Manrope'] text-[10px] font-bold tracking-widest uppercase text-[#51443b]/60 hover:text-[#ba1a1a] transition-colors duration-200"
+            type="button"
+            onClick={handleToggleRole}
+            disabled={switching}
+            className={`flex items-center gap-1.5 px-3.5 py-1.5 font-['Manrope'] text-[10px] font-bold tracking-[0.14em] uppercase transition-colors duration-200 cursor-pointer disabled:opacity-50 ${
+              isManager
+                ? 'bg-[#845325] text-white hover:bg-[#c58b58]'
+                : 'border border-[#845325]/45 text-[#845325] hover:bg-[#845325] hover:text-white'
+            }`}
           >
-            <IconLogout />
-            Logout
+            <IconSwitch />
+            {switching
+              ? 'Changement…'
+              : isManager
+                ? 'Passer compte Admin'
+                : 'Passer compte Manager'}
           </button>
         </div>
       </header>
 
       {/* Espaceur top bar */}
       <div className="flex-shrink-0 h-14" />
+
+      {/* Bandeau discret d'information sur les restrictions du mode Manager */}
+      {isManager && (
+        <div className="flex-shrink-0 bg-[#efeeea] border-b border-[#d6c3b6]/60 px-6 md:px-8 py-2 flex items-center justify-between gap-4">
+          <p className="font-['Manrope'] text-[10px] tracking-[0.12em] uppercase text-[#51443b]">
+            <span className="font-bold text-[#845325]">Mode Manager actif</span> — Accès limité aux réservations et au plan de salle (Menu, Contenu et Contact masqués).
+          </p>
+        </div>
+      )}
+
+      {/* Erreur éventuelle lors du changement de rôle */}
+      {switchError && (
+        <div className="flex-shrink-0 bg-red-50 border-b border-red-200 px-6 md:px-8 py-2">
+          <p className="font-['Manrope'] text-[10px] tracking-[0.12em] uppercase text-[#ba1a1a]">
+            {switchError}
+          </p>
+        </div>
+      )}
 
       {/* ── Contenu principal ── */}
       <main className={

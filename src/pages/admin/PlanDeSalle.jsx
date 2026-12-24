@@ -2,6 +2,7 @@ import { useEffect, useState, useRef, createRef } from 'react'
 import Draggable from 'react-draggable'
 import AdminLayout from '../../components/layout/AdminLayout'
 import pb from '../../lib/pocketbase'
+import { useAuth } from '../../hooks/useAuth'
 import {
   dimensionsTable,
   STATUTS,
@@ -26,6 +27,8 @@ const STYLE = {
 const STATUT_LABELS = { libre: 'Libre', reservee: 'Réservée', occupee: 'Occupée' }
 
 export default function PlanDeSalle() {
+  const { role } = useAuth()
+  const isAdmin = role === 'admin'
   const [tables, setTables]                       = useState([])
   const [reservations, setReservations]           = useState([])
   const [loading, setLoading]                     = useState(true)
@@ -169,7 +172,7 @@ export default function PlanDeSalle() {
               {message.text}
             </span>
           )}
-          {tables.length === 0 && !loading && (
+          {isAdmin && tables.length === 0 && !loading && (
             <button
               onClick={handleInitialiser}
               disabled={enCours}
@@ -178,7 +181,7 @@ export default function PlanDeSalle() {
               {enCours ? 'Création…' : 'Initialiser'}
             </button>
           )}
-          {tables.length > 0 && (
+          {isAdmin && tables.length > 0 && (
             <button
               onClick={handleReinitialiser}
               disabled={enCours}
