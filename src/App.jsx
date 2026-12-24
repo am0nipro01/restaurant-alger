@@ -20,6 +20,8 @@ import MenuAdmin from './pages/admin/MenuAdmin'
 import Contenu from './pages/admin/Contenu'
 import PlanDeSalle from './pages/admin/PlanDeSalle'
 import AdminContact from './pages/admin/AdminContact'
+import { Button } from './components/ui/button'
+import { StarburstIcon } from './components/motion/MotionPrimitives'
 
 function DashboardAuthStatus({ switchingRole, error, onRetry }) {
   const label = switchingRole === 'manager'
@@ -27,40 +29,31 @@ function DashboardAuthStatus({ switchingRole, error, onRetry }) {
     : 'Accès au compte Administrateur…'
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-[#faf9f5] px-6 text-center font-body">
-      <div className="w-10 h-px bg-[#845325] mb-8" />
-      <p className="font-['Noto_Serif'] text-xl font-bold text-[#1b1c1a] tracking-tight mb-3">
-        ALGIERS GASTRONOMY
-      </p>
-
-      {error ? (
-        <>
-          <p className="font-['Manrope'] text-sm text-[#51443b] max-w-sm leading-relaxed mb-6">
-            {error}
-          </p>
-          <div className="flex items-center gap-4">
-            <button
-              type="button"
-              onClick={onRetry}
-              className="bg-[#845325] text-white px-6 py-2.5 font-['Manrope'] text-[10px] font-bold tracking-[0.2em] uppercase hover:bg-[#c58b58] transition-colors cursor-pointer"
-            >
-              Réessayer
-            </button>
-            <Link
-              to="/"
-              className="border border-[#d6c3b6] text-[#51443b] px-6 py-2.5 font-['Manrope'] text-[10px] font-bold tracking-[0.2em] uppercase hover:text-[#1b1c1a] transition-colors"
-            >
-              Retour au site
-            </Link>
-          </div>
-        </>
-      ) : (
-        <p className="font-['Manrope'] text-[10px] font-bold tracking-[0.25em] uppercase text-[#845325] animate-pulse">
-          {label}
+    <div className="min-h-screen flex flex-col items-center justify-center bg-[#faf9f7] px-6 text-center font-modern">
+      <div className="max-w-sm w-full rounded-[28px] bg-white border border-black/[0.07] shadow-editorial p-10 space-y-5">
+        <StarburstIcon spin={!error} className="w-6 h-6 text-[#c3af9a] mx-auto" />
+        <p className="font-modern text-[12px] font-semibold tracking-[0.22em] uppercase text-[#141413]">
+          ALGIERS<span className="text-[#c3af9a] mx-0.5">.</span>GASTRONOMY
         </p>
-      )}
 
-      <div className="w-10 h-px bg-[#845325] mt-8" />
+        {error ? (
+          <>
+            <p className="text-sm text-[#6e6a65] leading-relaxed">{error}</p>
+            <div className="flex items-center justify-center gap-3 pt-2">
+              <Button type="button" size="sm" onClick={onRetry}>
+                Réessayer
+              </Button>
+              <Button asChild variant="outline" size="sm">
+                <Link to="/">Retour au site</Link>
+              </Button>
+            </div>
+          </>
+        ) : (
+          <p className="text-[11px] font-semibold tracking-[0.18em] uppercase text-[#845325] animate-pulse">
+            {label}
+          </p>
+        )}
+      </div>
     </div>
   )
 }

@@ -21,6 +21,15 @@ import { genererCreneaux } from '../../lib/reservations'
 import { MEDIA, getCategoryImage } from '../../lib/media'
 import { Button } from '../../components/ui/button'
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '../../components/ui/select'
+import { DatePicker } from '../../components/ui/date-picker'
+import { TimePicker } from '../../components/ui/time-picker'
+import {
   EASE_LUXURY,
   FloatingOrb,
   RevealSection,
@@ -68,7 +77,7 @@ function getDefaultDate() {
 }
 
 export default function Home() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const navigate = useNavigate()
 
   // Barre de réservation rapide (Hero)
@@ -240,83 +249,86 @@ export default function Home() {
               </span>
             </motion.h1>
 
-            {/* Barre de réservation rapide flottante (pilule blanche signature) */}
+            {/* Barre de réservation rapide flottante — 100 % composants Shadcn */}
             <motion.form
               onSubmit={handleQuickReserve}
               initial={{ opacity: 0, y: 32 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.85, delay: 0.32, ease: EASE_LUXURY }}
-              className="w-full max-w-[880px] mx-auto bg-white text-[#141413] rounded-[28px] md:rounded-full p-3 md:p-2.5 shadow-pill"
+              className="w-full max-w-[920px] mx-auto bg-white text-[#141413] rounded-[28px] md:rounded-full p-3 md:p-2.5 shadow-pill"
             >
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-[1.35fr_1fr_0.9fr_0.9fr_auto] items-center gap-2 md:gap-0">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-[1.35fr_1.05fr_0.85fr_0.95fr_auto] items-center gap-2 md:gap-0">
 
-                {/* Segment 1 — Expérience */}
-                <label className="flex flex-col text-left px-4 md:px-6 py-2 rounded-2xl md:rounded-full hover:bg-[#faf9f7] transition-colors cursor-pointer md:border-r md:border-black/[0.08]">
+                {/* Segment 1 — Expérience (Shadcn Select) */}
+                <div className="flex flex-col text-left px-4 md:px-6 py-2 rounded-2xl md:rounded-full hover:bg-[#faf9f7] transition-colors md:border-r md:border-black/[0.08]">
                   <span className="flex items-center gap-1.5 text-[10px] font-medium tracking-[0.12em] uppercase text-[#6e6a65] mb-0.5">
                     <Sparkles className="w-3 h-3 text-[#c3af9a]" />
                     {t('home.bar_experience_label')}
                   </span>
-                  <select
-                    value={experience}
-                    onChange={(e) => setExperience(e.target.value)}
-                    className="bg-transparent border-0 p-0 text-[13px] font-semibold text-[#141413] focus:outline-none cursor-pointer w-full"
-                  >
-                    <option value="diner">{t('home.bar_exp_diner')}</option>
-                    <option value="degustation">{t('home.bar_exp_degustation')}</option>
-                    <option value="privee">{t('home.bar_exp_privee')}</option>
-                  </select>
-                </label>
+                  <Select value={experience} onValueChange={setExperience}>
+                    <SelectTrigger bare aria-label={t('home.bar_experience_label')}>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="diner">{t('home.bar_exp_diner')}</SelectItem>
+                      <SelectItem value="degustation">{t('home.bar_exp_degustation')}</SelectItem>
+                      <SelectItem value="privee">{t('home.bar_exp_privee')}</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
 
-                {/* Segment 2 — Date */}
-                <label className="flex flex-col text-left px-4 md:px-5 py-2 rounded-2xl md:rounded-full hover:bg-[#faf9f7] transition-colors cursor-pointer md:border-r md:border-black/[0.08]">
+                {/* Segment 2 — Date (Shadcn Popover + Calendar DatePicker) */}
+                <div className="flex flex-col text-left px-4 md:px-5 py-2 rounded-2xl md:rounded-full hover:bg-[#faf9f7] transition-colors md:border-r md:border-black/[0.08]">
                   <span className="flex items-center gap-1.5 text-[10px] font-medium tracking-[0.12em] uppercase text-[#6e6a65] mb-0.5">
                     <Calendar className="w-3 h-3 text-[#c3af9a]" />
                     {t('home.bar_date_label')}
                   </span>
-                  <input
-                    type="date"
+                  <DatePicker
+                    bare
                     value={date}
-                    min={today}
-                    onChange={(e) => setDate(e.target.value)}
-                    className="bg-transparent border-0 p-0 text-[13px] font-semibold text-[#141413] focus:outline-none cursor-pointer w-full"
+                    onChange={setDate}
+                    minDate={today}
+                    lang={i18n.language}
+                    align="center"
                   />
-                </label>
+                </div>
 
-                {/* Segment 3 — Heure */}
-                <label className="flex flex-col text-left px-4 md:px-5 py-2 rounded-2xl md:rounded-full hover:bg-[#faf9f7] transition-colors cursor-pointer md:border-r md:border-black/[0.08]">
+                {/* Segment 3 — Service / Heure (Shadcn TimePicker) */}
+                <div className="flex flex-col text-left px-4 md:px-5 py-2 rounded-2xl md:rounded-full hover:bg-[#faf9f7] transition-colors md:border-r md:border-black/[0.08]">
                   <span className="flex items-center gap-1.5 text-[10px] font-medium tracking-[0.12em] uppercase text-[#6e6a65] mb-0.5">
                     <Clock className="w-3 h-3 text-[#c3af9a]" />
                     {t('home.bar_heure_label')}
                   </span>
-                  <select
+                  <TimePicker
+                    bare
                     value={heure}
-                    onChange={(e) => setHeure(e.target.value)}
-                    className="bg-transparent border-0 p-0 text-[13px] font-semibold text-[#141413] focus:outline-none cursor-pointer w-full"
-                  >
-                    {CRENEAUX.map((c) => (
-                      <option key={c} value={c}>{c}</option>
-                    ))}
-                  </select>
-                </label>
+                    onChange={setHeure}
+                    slots={CRENEAUX}
+                  />
+                </div>
 
-                {/* Segment 4 — Couverts */}
-                <label className="flex flex-col text-left px-4 md:px-5 py-2 rounded-2xl md:rounded-full hover:bg-[#faf9f7] transition-colors cursor-pointer">
+                {/* Segment 4 — Couverts (Shadcn Select) */}
+                <div className="flex flex-col text-left px-4 md:px-5 py-2 rounded-2xl md:rounded-full hover:bg-[#faf9f7] transition-colors">
                   <span className="flex items-center gap-1.5 text-[10px] font-medium tracking-[0.12em] uppercase text-[#6e6a65] mb-0.5">
                     <Users className="w-3 h-3 text-[#c3af9a]" />
                     {t('home.bar_guests_label')}
                   </span>
-                  <select
-                    value={couverts}
-                    onChange={(e) => setCouverts(Number(e.target.value))}
-                    className="bg-transparent border-0 p-0 text-[13px] font-semibold text-[#141413] focus:outline-none cursor-pointer w-full"
+                  <Select
+                    value={String(couverts)}
+                    onValueChange={(val) => setCouverts(Number(val))}
                   >
-                    {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => (
-                      <option key={n} value={n}>
-                        {n} {n > 1 ? t('reservation.personnes') : t('reservation.personne')}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                    <SelectTrigger bare aria-label={t('home.bar_guests_label')}>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => (
+                        <SelectItem key={n} value={String(n)}>
+                          {n} {n > 1 ? t('reservation.personnes') : t('reservation.personne')}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
 
                 {/* Bouton circulaire noir */}
                 <div className="sm:col-span-2 md:col-span-1 flex justify-end md:pl-2">

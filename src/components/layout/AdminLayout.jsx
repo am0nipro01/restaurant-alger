@@ -1,62 +1,37 @@
 import { useState, useEffect } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
+import { MotionConfig, motion } from 'motion/react'
+import {
+  ArrowLeftRight,
+  CalendarDays,
+  ExternalLink,
+  FileText,
+  LayoutGrid,
+  Phone,
+  ShieldAlert,
+  UtensilsCrossed,
+} from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
 import { useReservationContext } from '../../context/ReservationContext'
+import { Button } from '../ui/button'
+import { Badge } from '../ui/badge'
+import { StarburstIcon, EASE_LUXURY } from '../motion/MotionPrimitives'
 
 // Détecte un téléphone portable (pas une tablette).
-// On multiplie innerWidth par devicePixelRatio pour obtenir la largeur physique réelle,
-// indépendamment du DPR — la Xiaomi Pad 5 fait 1600px physiques (> 1550) quelle que
-// soit sa configuration, alors que les téléphones restent sous 1450px physiques.
 function isMobilePhone() {
   const w = window.innerWidth
   if (w >= 768) return false
   return w * (window.devicePixelRatio || 1) < 1550
 }
 
-const IconCalendar = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square">
-    <rect x="3" y="4" width="18" height="18"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
-  </svg>
-)
-const IconMenu = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square">
-    <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
-  </svg>
-)
-const IconEdit = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square">
-    <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>
-  </svg>
-)
-const IconGrid = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square">
-    <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
-  </svg>
-)
-const IconSwitch = () => (
-  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="square">
-    <polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 014-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 01-4 4H3"/>
-  </svg>
-)
-const IconPhone = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square">
-    <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81a19.79 19.79 0 01-3.07-8.67A2 2 0 012 1h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 8.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/>
-  </svg>
-)
-const IconExternalLink = () => (
-  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square">
-    <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
-  </svg>
-)
-
 const ADMIN_ONLY_ROUTES = ['/admin/menu', '/admin/contenu', '/admin/contact']
 
 const navLinks = [
-  { href: '/admin/reservations',  label: 'Réserv.',  icon: <IconCalendar />, roles: ['admin', 'manager'] },
-  { href: '/admin/plan-de-salle', label: 'Floor',    icon: <IconGrid />,     roles: ['admin', 'manager'] },
-  { href: '/admin/menu',          label: 'Menu',     icon: <IconMenu />,     roles: ['admin'] },
-  { href: '/admin/contenu',       label: 'Contenu',  icon: <IconEdit />,     roles: ['admin'] },
-  { href: '/admin/contact',       label: 'Contact',  icon: <IconPhone />,    roles: ['admin'] },
+  { href: '/admin/reservations',  label: 'Réserv.', icon: CalendarDays,    roles: ['admin', 'manager'] },
+  { href: '/admin/plan-de-salle', label: 'Salle',   icon: LayoutGrid,      roles: ['admin', 'manager'] },
+  { href: '/admin/menu',          label: 'Menu',    icon: UtensilsCrossed, roles: ['admin'] },
+  { href: '/admin/contenu',       label: 'Contenu', icon: FileText,        roles: ['admin'] },
+  { href: '/admin/contact',       label: 'Contact', icon: Phone,           roles: ['admin'] },
 ]
 
 export default function AdminLayout({ children, fullHeight = false }) {
@@ -88,162 +63,214 @@ export default function AdminLayout({ children, fullHeight = false }) {
     }
   }
 
-  const visibleLinks = navLinks.filter(link => link.roles.includes(role))
+  const visibleLinks = navLinks.filter((link) => link.roles.includes(role))
 
   return (
-    <div className={fullHeight ? 'h-screen flex flex-col overflow-hidden font-body' : 'min-h-screen font-body'}>
-
-      {/* ── Blocage mobile (téléphones uniquement, pas les tablettes) ── */}
-      {mobileBlocked && <div className="fixed inset-0 z-[9999] flex flex-col items-center justify-center p-10 text-center"
-        style={{ backgroundColor: 'rgba(250, 249, 245, 0.92)', backdropFilter: 'blur(24px)' }}
+    <MotionConfig reducedMotion="user">
+      <div
+        className={
+          fullHeight
+            ? 'h-screen flex flex-col overflow-hidden bg-[#faf9f7] text-[#141413] font-modern'
+            : 'min-h-screen flex flex-col bg-[#faf9f7] text-[#141413] font-modern'
+        }
       >
-        <div className="w-10 h-px bg-[#845325] mb-8 mx-auto" />
-        <h2 className="font-['Noto_Serif'] text-2xl font-bold text-[#1b1c1a] tracking-tight mb-4">
-          Dashboard non disponible
-        </h2>
-        <p className="font-['Manrope'] text-sm text-[#51443b] leading-relaxed max-w-xs">
-          L'interface de gestion est optimisée pour tablette et desktop uniquement.
-        </p>
-        <p className="font-['Manrope'] text-[10px] font-bold tracking-[0.2em] uppercase text-[#845325] mt-8">
-          Utilisez une tablette ou un ordinateur
-        </p>
-        <Link
-          to="/"
-          className="mt-6 border border-[#845325] text-[#845325] px-6 py-2.5 font-['Manrope'] text-[10px] font-bold tracking-[0.2em] uppercase hover:bg-[#845325] hover:text-white transition-colors"
-        >
-          Retour au site
-        </Link>
-        <div className="w-10 h-px bg-[#845325] mt-8 mx-auto" />
-      </div>}
-
-      {/* ── Top bar fixe ── */}
-      <header className="fixed top-0 left-0 right-0 h-14 z-50 flex items-center justify-between px-6 md:px-8 bg-[#faf9f5]/90 backdrop-blur-xl border-b border-[#1b1c1a]/5">
-        <div className="flex items-center gap-3">
-          <h1 className="font-['Noto_Serif'] text-sm font-bold text-[#1b1c1a] tracking-tight">
-            ALGIERS GASTRONOMY
-          </h1>
-          <div className="w-px h-4 bg-[#d6c3b6]/60" />
-          <span className="font-['Manrope'] text-[9px] tracking-[0.2em] uppercase text-[#51443b]/50">
-            Dashboard
-          </span>
-        </div>
-
-        <div className="flex items-center gap-4 md:gap-5">
-          <Link
-            to="/"
-            className="flex items-center gap-1.5 font-['Manrope'] text-[10px] font-bold tracking-widest uppercase text-[#51443b]/60 hover:text-[#845325] transition-colors duration-200"
-          >
-            <IconExternalLink />
-            Site
-          </Link>
-
-          <div className="w-px h-4 bg-[#d6c3b6]/60" />
-
-          {/* Rôle actif */}
-          <div className="flex items-center gap-2">
-            <div
-              className={`w-7 h-7 flex items-center justify-center text-[10px] font-bold font-['Manrope'] ${
-                isManager
-                  ? 'bg-[#e9e8e4] text-[#51443b]'
-                  : 'bg-[#845325] text-white'
-              }`}
-            >
-              {isManager ? 'M' : 'A'}
+        {/* ── Blocage téléphones (tablettes autorisées) ── */}
+        {mobileBlocked && (
+          <div className="fixed inset-0 z-[9999] flex flex-col items-center justify-center p-8 text-center bg-white/95 backdrop-blur-xl">
+            <div className="max-w-sm rounded-[28px] bg-[#ecece9] p-10 space-y-5 shadow-editorial">
+              <StarburstIcon className="w-6 h-6 text-[#845325] mx-auto" />
+              <h2 className="font-editorial text-3xl text-[#141413]">
+                Dashboard non disponible
+              </h2>
+              <p className="text-sm text-[#6e6a65] leading-relaxed">
+                L'interface de gestion est optimisée pour tablette et ordinateur uniquement.
+              </p>
+              <Button asChild className="w-full mt-2">
+                <Link to="/">Retour au site</Link>
+              </Button>
             </div>
-            <span className="font-['Manrope'] text-[10px] font-bold uppercase tracking-wider text-[#1b1c1a]">
-              {isManager ? 'Manager' : 'Admin'}
-            </span>
           </div>
+        )}
 
-          {/* Switch Administrateur ↔ Manager */}
-          <button
-            type="button"
-            onClick={handleToggleRole}
-            disabled={switching}
-            className={`flex items-center gap-1.5 px-3.5 py-1.5 font-['Manrope'] text-[10px] font-bold tracking-[0.14em] uppercase transition-colors duration-200 cursor-pointer disabled:opacity-50 ${
-              isManager
-                ? 'bg-[#845325] text-white hover:bg-[#c58b58]'
-                : 'border border-[#845325]/45 text-[#845325] hover:bg-[#845325] hover:text-white'
-            }`}
-          >
-            <IconSwitch />
-            {switching
-              ? 'Changement…'
-              : isManager
-                ? 'Passer compte Admin'
-                : 'Passer compte Manager'}
-          </button>
-        </div>
-      </header>
+        {/* ── Barre supérieure fixe (cohérente avec la Navbar publique) ── */}
+        <header className="fixed top-0 left-0 right-0 h-16 z-50 bg-white/92 backdrop-blur-xl border-b border-black/[0.06]">
+          <div className="max-w-[1440px] mx-auto h-full px-5 md:px-8 flex items-center justify-between gap-4">
+            {/* Marque + Badge Dashboard */}
+            <div className="flex items-center gap-3">
+              <Link to="/admin/reservations" className="flex items-center gap-2.5 text-[#141413]">
+                <StarburstIcon className="w-[17px] h-[17px] text-[#c3af9a]" />
+                <span className="font-modern text-[12px] font-semibold tracking-[0.2em] uppercase">
+                  ALGIERS<span className="text-[#c3af9a] mx-0.5">.</span>GASTRONOMY
+                </span>
+              </Link>
+              <Badge variant="linen" className="hidden sm:inline-flex">
+                Dashboard
+              </Badge>
+            </div>
 
-      {/* Espaceur top bar */}
-      <div className="flex-shrink-0 h-14" />
+            {/* Actions droite */}
+            <div className="flex items-center gap-3 md:gap-4">
+              <Button asChild variant="outline" size="sm" className="h-9 px-4 gap-1.5">
+                <Link to="/">
+                  <ExternalLink className="w-3.5 h-3.5 text-[#6e6a65]" />
+                  <span>Site</span>
+                </Link>
+              </Button>
 
-      {/* Bandeau discret d'information sur les restrictions du mode Manager */}
-      {isManager && (
-        <div className="flex-shrink-0 bg-[#efeeea] border-b border-[#d6c3b6]/60 px-6 md:px-8 py-2 flex items-center justify-between gap-4">
-          <p className="font-['Manrope'] text-[10px] tracking-[0.12em] uppercase text-[#51443b]">
-            <span className="font-bold text-[#845325]">Mode Manager actif</span> — Accès limité aux réservations et au plan de salle (Menu, Contenu et Contact masqués).
-          </p>
-        </div>
-      )}
+              {/* Rôle actif */}
+              <div className="flex items-center gap-2 rounded-full bg-[#ecece9] pl-1.5 pr-3.5 py-1">
+                <span
+                  className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-semibold ${
+                    isManager
+                      ? 'bg-white text-[#141413]'
+                      : 'bg-[#141413] text-white'
+                  }`}
+                >
+                  {isManager ? 'M' : 'A'}
+                </span>
+                <span className="text-[11px] font-semibold tracking-[0.1em] uppercase text-[#141413]">
+                  {isManager ? 'Manager' : 'Admin'}
+                </span>
+              </div>
 
-      {/* Erreur éventuelle lors du changement de rôle */}
-      {switchError && (
-        <div className="flex-shrink-0 bg-red-50 border-b border-red-200 px-6 md:px-8 py-2">
-          <p className="font-['Manrope'] text-[10px] tracking-[0.12em] uppercase text-[#ba1a1a]">
+              {/* Switch Administrateur ↔ Manager */}
+              <Button
+                type="button"
+                variant={isManager ? 'default' : 'outline'}
+                size="sm"
+                onClick={handleToggleRole}
+                disabled={switching}
+                className={`h-9 px-4 gap-1.5 ${
+                  !isManager && 'border-[#141413]/25 hover:bg-[#141413] hover:text-white'
+                }`}
+              >
+                <ArrowLeftRight className="w-3.5 h-3.5" />
+                <span>
+                  {switching
+                    ? 'Changement…'
+                    : isManager
+                      ? 'Passer compte Admin'
+                      : 'Passer compte Manager'}
+                </span>
+              </Button>
+            </div>
+          </div>
+        </header>
+
+        {/* Espaceur top bar */}
+        <div className="flex-shrink-0 h-16" />
+
+        {/* Bandeau d'information mode Manager */}
+        {isManager && (
+          <div className="flex-shrink-0 bg-[#ecece9] border-b border-black/[0.06] px-5 md:px-8 py-2.5">
+            <div className="max-w-[1440px] mx-auto flex items-center gap-2.5 text-[11px] text-[#51443b]">
+              <ShieldAlert className="w-4 h-4 text-[#845325] shrink-0" />
+              <p>
+                <strong className="font-semibold text-[#141413] uppercase tracking-[0.08em]">
+                  Mode Manager actif
+                </strong>{' '}
+                — Accès limité aux réservations et au plan de salle (Menu, Contenu et Contact réservés à l'administrateur).
+              </p>
+            </div>
+          </div>
+        )}
+
+        {/* Erreur éventuelle de switch */}
+        {switchError && (
+          <div className="flex-shrink-0 bg-red-50 border-b border-red-200 px-5 md:px-8 py-2 text-xs text-red-700">
             {switchError}
-          </p>
-        </div>
-      )}
+          </div>
+        )}
 
-      {/* ── Contenu principal ── */}
-      <main className={
-        fullHeight
-          ? 'flex-grow overflow-hidden flex flex-col min-h-0'
-          : 'min-h-screen bg-[#f4f4f0] px-10 pt-10 pb-8'
-      }>
-        {children}
-      </main>
+        {/* ── Contenu principal ── */}
+        <main
+          className={
+            fullHeight
+              ? 'flex-grow overflow-hidden flex flex-col min-h-0'
+              : 'flex-1 w-full max-w-[1440px] mx-auto px-5 md:px-8 pt-8 pb-10'
+          }
+        >
+          <motion.div
+            key={location.pathname}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, ease: EASE_LUXURY }}
+            className={fullHeight ? 'flex-1 flex flex-col min-h-0 overflow-hidden' : ''}
+          >
+            {children}
+          </motion.div>
+        </main>
 
-      {/* Espaceur bottom nav */}
-      <div className="flex-shrink-0 h-20" />
+        {/* ── Pied de page éditorial du dashboard (hors pages fullHeight) ── */}
+        {!fullHeight && (
+          <footer className="w-full max-w-[1440px] mx-auto px-5 md:px-8 pt-6 pb-28">
+            <div className="rounded-[24px] bg-white border border-black/[0.06] px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div className="flex items-center gap-2.5">
+                <StarburstIcon className="w-4 h-4 text-[#c3af9a]" />
+                <span className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#141413]">
+                  ALGIERS.GASTRONOMY
+                </span>
+                <span className="text-black/15">·</span>
+                <span className="text-xs text-[#6e6a65]">Espace de gestion</span>
+              </div>
+              <div className="flex items-center gap-5 text-xs text-[#6e6a65]">
+                <Link to="/" className="hover:text-[#141413] transition-colors">
+                  Voir le site public
+                </Link>
+                <Link to="/reservation" className="hover:text-[#141413] transition-colors">
+                  Formulaire client
+                </Link>
+                <span className="text-[#6e6a65]/60">© 2026</span>
+              </div>
+            </div>
+          </footer>
+        )}
 
-      {/* ── Bottom navigation fixe ── */}
-      <nav
-        className="fixed bottom-0 left-0 right-0 h-20 z-50 flex justify-around items-center bg-[#faf9f5] border-t border-[#1b1c1a]/5"
-        style={{ boxShadow: '0 -20px 40px rgba(27,28,26,0.04)' }}
-      >
-        {visibleLinks.map((link) => {
-          const active      = location.pathname === link.href
-          const showBadge   = link.href === '/admin/reservations' && enAttenteCount > 0
+        {/* Espaceur bottom dock (mode fullHeight) */}
+        {fullHeight && <div className="flex-shrink-0 h-24" />}
 
-          return (
-            <Link
-              key={link.href}
-              to={link.href}
-              className={`flex flex-col items-center justify-center gap-1 px-5 transition-colors duration-300 ${
-                active
-                  ? 'text-[#845325] border-t-2 border-[#845325] pt-[14px] pb-5 -mt-px'
-                  : 'text-[#1b1c1a]/35 hover:text-[#845325] border-t-2 border-transparent pt-[14px] pb-5 -mt-px'
-              }`}
-            >
-              <span className="relative flex-shrink-0">
-                {link.icon}
-                {showBadge && (
-                  <span className="absolute -top-1.5 -right-2 min-w-[14px] h-3.5 px-0.5 bg-[#845325] text-white text-[8px] font-bold flex items-center justify-center leading-none">
-                    {enAttenteCount > 99 ? '99+' : enAttenteCount}
+        {/* ── Dock de navigation flottant arrondi (desktop & tablette) ── */}
+        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-4 w-full max-w-fit pointer-events-none">
+          <nav className="pointer-events-auto flex items-center gap-1 rounded-full bg-white/95 backdrop-blur-xl border border-black/[0.08] p-1.5 shadow-[0_20px_50px_rgba(20,18,16,0.14)]">
+            {visibleLinks.map((link) => {
+              const Icon = link.icon
+              const active = location.pathname === link.href
+              const showBadge = link.href === '/admin/reservations' && enAttenteCount > 0
+
+              return (
+                <Link
+                  key={link.href}
+                  to={link.href}
+                  className={`relative flex items-center gap-2 rounded-full px-4 sm:px-5 py-2.5 text-[11px] font-medium tracking-[0.12em] uppercase transition-colors duration-200 ${
+                    active ? 'text-white' : 'text-[#6e6a65] hover:text-[#141413]'
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="admin-dock-active-pill"
+                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                      className="absolute inset-0 rounded-full bg-[#141413] shadow-sm"
+                    />
+                  )}
+                  <span className="relative z-10 flex items-center gap-2">
+                    <Icon className="w-4 h-4 shrink-0" strokeWidth={1.7} />
+                    <span>{link.label}</span>
+                    {showBadge && (
+                      <span
+                        className={`min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-bold flex items-center justify-center leading-none ${
+                          active ? 'bg-[#c3af9a] text-[#141413]' : 'bg-[#845325] text-white'
+                        }`}
+                      >
+                        {enAttenteCount > 99 ? '99+' : enAttenteCount}
+                      </span>
+                    )}
                   </span>
-                )}
-              </span>
-              <span className="font-['Manrope'] text-[10px] font-bold tracking-widest uppercase">
-                {link.label}
-              </span>
-            </Link>
-          )
-        })}
-      </nav>
-
-    </div>
+                </Link>
+              )
+            })}
+          </nav>
+        </div>
+      </div>
+    </MotionConfig>
   )
 }

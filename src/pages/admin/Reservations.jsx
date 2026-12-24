@@ -1,10 +1,39 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { AnimatePresence, motion } from 'motion/react'
+import {
+  CalendarDays,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  List,
+  Mail,
+  Phone,
+  Plus,
+  RefreshCw,
+  RotateCcw,
+  Users,
+  X,
+} from 'lucide-react'
 import AdminLayout from '../../components/layout/AdminLayout'
 import pb from '../../lib/pocketbase'
 import { useReservationContext } from '../../context/ReservationContext'
+import { Button } from '../../components/ui/button'
+import { Badge } from '../../components/ui/badge'
+import { Card } from '../../components/ui/card'
+import { Tabs, TabsList, TabsTrigger } from '../../components/ui/tabs'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '../../components/ui/select'
+import { EASE_LUXURY } from '../../components/motion/MotionPrimitives'
 
 const STATUTS = ['en_attente', 'confirmee', 'annulee']
+const NO_TABLE = '__none__'
 
 const STATUT_LABELS = {
   en_attente: 'En attente',
@@ -13,9 +42,9 @@ const STATUT_LABELS = {
 }
 
 const STATUT_BADGE = {
-  en_attente: 'bg-amber-50 text-amber-700 border border-amber-100',
-  confirmee:  'bg-green-50 text-green-700 border border-green-100',
-  annulee:    'bg-red-50 text-red-700 border border-red-100',
+  en_attente: 'bg-amber-50 text-amber-800 border border-amber-200/80',
+  confirmee:  'bg-emerald-50 text-emerald-800 border border-emerald-200/80',
+  annulee:    'bg-red-50 text-red-700 border border-red-200/70',
 }
 
 const FILTRE_LABELS = {
@@ -26,80 +55,24 @@ const FILTRE_LABELS = {
 }
 
 const MOIS_FR = [
-  'Janvier','Février','Mars','Avril','Mai','Juin',
-  'Juillet','Août','Septembre','Octobre','Novembre','Décembre',
+  'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin',
+  'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre',
 ]
-const JOURS_COURT = ['Lun','Mar','Mer','Jeu','Ven','Sam','Dim']
+const JOURS_COURT = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim']
 
-// Icônes
-const IconHistory = () => (
-  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square">
-    <polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/>
-  </svg>
-)
-const IconClose = () => (
-  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square">
-    <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-  </svg>
-)
-const IconRestore = () => (
-  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square">
-    <polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/>
-  </svg>
-)
-const IconGroup = () => (
-  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="opacity-40 ml-1">
-    <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/>
-  </svg>
-)
-const IconList = () => (
-  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square">
-    <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>
-    <line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>
-  </svg>
-)
-const IconCalGrid = () => (
-  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square">
-    <rect x="3" y="4" width="18" height="18"/><line x1="16" y1="2" x2="16" y2="6"/>
-    <line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
-    <line x1="3" y1="15" x2="21" y2="15"/><line x1="8" y1="10" x2="8" y2="22"/><line x1="16" y1="10" x2="16" y2="22"/>
-  </svg>
-)
-const IconChevronLeft = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square">
-    <polyline points="15 18 9 12 15 6"/>
-  </svg>
-)
-const IconChevronRight = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square">
-    <polyline points="9 18 15 12 9 6"/>
-  </svg>
-)
-
-// ── Helpers date ──────────────────────────────────────
 function toYMD(dateStr) {
-  // dateStr peut être "2026-05-14" ou "2026-05-14 00:00:00.000Z"
   return dateStr ? dateStr.slice(0, 10) : null
 }
 
-function premierJourDuMois(annee, mois) {
-  return new Date(annee, mois, 1)
-}
-
-// Retourne les cases du calendrier (lundi = 0)
 function getCases(annee, mois) {
-  const premier = premierJourDuMois(annee, mois)
-  // Lundi=0 ... Dimanche=6
+  const premier = new Date(annee, mois, 1)
   let debutDecalage = premier.getDay() - 1
   if (debutDecalage < 0) debutDecalage = 6
 
   const nbJours = new Date(annee, mois + 1, 0).getDate()
   const cases = []
-
   for (let i = 0; i < debutDecalage; i++) cases.push(null)
   for (let j = 1; j <= nbJours; j++) cases.push(j)
-
-  // Compléter à un multiple de 7
   while (cases.length % 7 !== 0) cases.push(null)
   return cases
 }
@@ -113,18 +86,17 @@ function formatDateLong(ymd) {
 // ── Vue Calendrier ────────────────────────────────────
 function VueCalendrier({ reservations, onChangerStatut, tables, onAssignerTable }) {
   const today = new Date()
-  const [annee, setAnnee]             = useState(today.getFullYear())
-  const [mois,  setMois]              = useState(today.getMonth())
-  const [jourSel, setJourSel]         = useState(null) // "YYYY-MM-DD"
-  const [processing, setProcessing]   = useState(null) // id de la résa en cours de traitement
+  const [annee, setAnnee]           = useState(today.getFullYear())
+  const [mois, setMois]             = useState(today.getMonth())
+  const [jourSel, setJourSel]       = useState(null)
+  const [processing, setProcessing] = useState(null)
   const panelRef = useRef(null)
 
-  // Scroll vers le panneau quand une date est sélectionnée — tablette uniquement (< lg = 1024px)
   useEffect(() => {
     if (jourSel && panelRef.current && window.innerWidth < 1024) {
       setTimeout(() => {
         panelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-      }, 60) // délai pour laisser le panneau s'ouvrir avant le scroll
+      }, 60)
     }
   }, [jourSel])
 
@@ -133,9 +105,8 @@ function VueCalendrier({ reservations, onChangerStatut, tables, onAssignerTable 
     try { await onChangerStatut(id, statut) } finally { setProcessing(null) }
   }
 
-  const todayYMD = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`
+  const todayYMD = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`
 
-  // Index des réservations par date
   const parDate = {}
   reservations.forEach((r) => {
     const k = toYMD(r.date)
@@ -147,13 +118,13 @@ function VueCalendrier({ reservations, onChangerStatut, tables, onAssignerTable 
   const cases = getCases(annee, mois)
 
   const allerMoisPrec = () => {
-    if (mois === 0) { setMois(11); setAnnee(a => a - 1) }
-    else setMois(m => m - 1)
+    if (mois === 0) { setMois(11); setAnnee((a) => a - 1) }
+    else setMois((m) => m - 1)
     setJourSel(null)
   }
   const allerMoisSuiv = () => {
-    if (mois === 11) { setMois(0); setAnnee(a => a + 1) }
-    else setMois(m => m + 1)
+    if (mois === 11) { setMois(0); setAnnee((a) => a + 1) }
+    else setMois((m) => m + 1)
     setJourSel(null)
   }
   const allerAujourdhui = () => {
@@ -165,245 +136,309 @@ function VueCalendrier({ reservations, onChangerStatut, tables, onAssignerTable 
   const resJourSel = jourSel ? (parDate[jourSel] || []) : []
 
   return (
-    <div className="flex flex-col lg:flex-row gap-0">
+    <div className="flex flex-col lg:flex-row gap-6 items-start">
 
       {/* ── Grille calendrier ── */}
-      <div className="flex-grow bg-white">
-
-        {/* Header navigation mois */}
-        <div className="flex items-center justify-between px-8 py-6 border-b border-stone-100">
-          <div className="flex items-center gap-6">
-            <button onClick={allerMoisPrec} className="p-2 hover:bg-stone-100 transition-colors cursor-pointer">
-              <IconChevronLeft />
-            </button>
-            <h3 className="font-headline text-2xl text-charcoal tracking-tight min-w-[200px] text-center">
+      <Card className="flex-grow w-full overflow-hidden">
+        {/* Navigation mois */}
+        <div className="flex items-center justify-between px-6 sm:px-8 py-5 border-b border-black/[0.06]">
+          <div className="flex items-center gap-3">
+            <Button
+              type="button"
+              variant="outline"
+              size="iconSm"
+              onClick={allerMoisPrec}
+              aria-label="Mois précédent"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </Button>
+            <h3 className="font-editorial text-2xl sm:text-3xl text-[#141413] min-w-[190px] text-center">
               {MOIS_FR[mois]} {annee}
             </h3>
-            <button onClick={allerMoisSuiv} className="p-2 hover:bg-stone-100 transition-colors cursor-pointer">
-              <IconChevronRight />
-            </button>
+            <Button
+              type="button"
+              variant="outline"
+              size="iconSm"
+              onClick={allerMoisSuiv}
+              aria-label="Mois suivant"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </Button>
           </div>
-          <button
-            onClick={allerAujourdhui}
-            className="font-label text-[10px] tracking-[0.2em] uppercase px-5 py-2 border border-stone-200 text-stone-500 hover:border-primary hover:text-primary transition-colors cursor-pointer"
-          >
+
+          <Button type="button" variant="linen" size="sm" onClick={allerAujourdhui}>
             Aujourd'hui
-          </button>
+          </Button>
         </div>
 
         {/* En-têtes jours */}
-        <div className="grid grid-cols-7 border-b border-stone-100">
+        <div className="grid grid-cols-7 border-b border-black/[0.05] bg-[#faf9f7]">
           {JOURS_COURT.map((j) => (
-            <div key={j} className="px-4 py-3 text-center font-label text-[10px] tracking-[0.2em] uppercase text-stone-400">
+            <div
+              key={j}
+              className="px-3 py-3 text-center text-[10px] font-semibold tracking-[0.16em] uppercase text-[#6e6a65]"
+            >
               {j}
             </div>
           ))}
         </div>
 
         {/* Cases */}
-        <div className="grid grid-cols-7">
+        <div className="grid grid-cols-7 p-2.5 gap-1.5">
           {cases.map((jour, idx) => {
             if (!jour) {
-              return <div key={`vide-${idx}`} className="min-h-[100px] border-r border-b border-stone-50 bg-stone-50/30" />
+              return <div key={`vide-${idx}`} className="min-h-[96px] rounded-2xl bg-[#faf9f7]/50" />
             }
 
-            const ymd = `${annee}-${String(mois+1).padStart(2,'0')}-${String(jour).padStart(2,'0')}`
+            const ymd = `${annee}-${String(mois + 1).padStart(2, '0')}-${String(jour).padStart(2, '0')}`
             const resJour = parDate[ymd] || []
-            const isToday   = ymd === todayYMD
+            const isToday = ymd === todayYMD
             const isSelected = ymd === jourSel
 
-            const nbAttente   = resJour.filter(r => r.statut === 'en_attente').length
-            const nbConfirmee = resJour.filter(r => r.statut === 'confirmee').length
-            const nbAnnulee   = resJour.filter(r => r.statut === 'annulee').length
+            const nbAttente   = resJour.filter((r) => r.statut === 'en_attente').length
+            const nbConfirmee = resJour.filter((r) => r.statut === 'confirmee').length
+            const nbAnnulee   = resJour.filter((r) => r.statut === 'annulee').length
 
             return (
-              <div
+              <button
                 key={ymd}
+                type="button"
                 onClick={() => setJourSel(isSelected ? null : ymd)}
-                className={`min-h-[100px] border-r border-b border-stone-100 p-3 flex flex-col cursor-pointer transition-colors
-                  ${isSelected ? 'bg-primary/5 border-l-2 border-l-primary' : 'hover:bg-stone-50'}
-                `}
+                className={`min-h-[96px] rounded-2xl p-2.5 flex flex-col text-left transition-all duration-200 cursor-pointer border ${
+                  isSelected
+                    ? 'bg-[#ecece9] border-[#141413]/30 shadow-sm'
+                    : 'bg-white border-black/[0.04] hover:border-black/[0.12] hover:bg-[#faf9f7]'
+                }`}
               >
-                {/* Numéro du jour */}
-                <span className={`self-start font-label text-xs font-bold mb-2 w-6 h-6 flex items-center justify-center
-                  ${isToday ? 'bg-primary text-white' : isSelected ? 'text-primary' : 'text-stone-400'}
-                `}>
+                <span
+                  className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-semibold mb-2 ${
+                    isToday
+                      ? 'bg-[#141413] text-white'
+                      : isSelected
+                        ? 'bg-white text-[#141413]'
+                        : 'text-[#6e6a65]'
+                  }`}
+                >
                   {jour}
                 </span>
 
-                {/* Pastilles réservations */}
                 {resJour.length > 0 && (
-                  <div className="flex flex-col gap-1 mt-auto">
+                  <div className="flex flex-col gap-1 mt-auto w-full">
                     {nbConfirmee > 0 && (
-                      <div className="flex items-center gap-1">
-                        <span className="w-1.5 h-1.5 rounded-full bg-green-500 flex-shrink-0" />
-                        <span className="text-[10px] text-green-700 font-bold leading-none">{nbConfirmee} conf.</span>
+                      <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-800">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
+                        {nbConfirmee} conf.
                       </div>
                     )}
                     {nbAttente > 0 && (
-                      <div className="flex items-center gap-1">
-                        <span className="w-1.5 h-1.5 rounded-full bg-amber-400 flex-shrink-0" />
-                        <span className="text-[10px] text-amber-700 font-bold leading-none">{nbAttente} att.</span>
+                      <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-800">
+                        <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" />
+                        {nbAttente} att.
                       </div>
                     )}
                     {nbAnnulee > 0 && (
-                      <div className="flex items-center gap-1">
-                        <span className="w-1.5 h-1.5 rounded-full bg-red-300 flex-shrink-0" />
-                        <span className="text-[10px] text-red-400 font-bold leading-none">{nbAnnulee} ann.</span>
+                      <div className="inline-flex items-center gap-1.5 rounded-full bg-red-50 px-2 py-0.5 text-[10px] font-medium text-red-600">
+                        <span className="w-1.5 h-1.5 rounded-full bg-red-400 shrink-0" />
+                        {nbAnnulee} ann.
                       </div>
                     )}
                   </div>
                 )}
-              </div>
+              </button>
             )
           })}
         </div>
-      </div>
+      </Card>
 
       {/* ── Panneau latéral jour sélectionné ── */}
-      <div
-        ref={panelRef}
-        className={`flex-shrink-0 bg-white transition-all duration-300 overflow-y-auto
-          ${jourSel
-            ? 'border-t border-stone-200 w-full lg:border-t-0 lg:border-l lg:w-80'
-            : 'w-0 overflow-hidden border-0'}
-        `}
-      >
+      <AnimatePresence>
         {jourSel && (
-          <div className="p-6">
-            <div className="flex justify-between items-start mb-6">
-              <div>
-                <p className="font-label text-[9px] tracking-[0.2em] uppercase text-stone-400 mb-1">
-                  {resJourSel.length} réservation{resJourSel.length !== 1 ? 's' : ''}
+          <motion.div
+            ref={panelRef}
+            initial={{ opacity: 0, x: 16 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: 16 }}
+            transition={{ duration: 0.3, ease: EASE_LUXURY }}
+            className="w-full lg:w-[360px] shrink-0"
+          >
+            <Card className="p-6">
+              <div className="flex justify-between items-start gap-3 pb-5 mb-5 border-b border-black/[0.06]">
+                <div>
+                  <Badge variant="linen" className="mb-2">
+                    {resJourSel.length} réservation{resJourSel.length !== 1 ? 's' : ''}
+                  </Badge>
+                  <h4 className="font-editorial text-2xl text-[#141413] leading-tight capitalize">
+                    {formatDateLong(jourSel)}
+                  </h4>
+                </div>
+                <Button
+                  type="button"
+                  variant="linen"
+                  size="iconSm"
+                  onClick={() => setJourSel(null)}
+                  aria-label="Fermer le panneau"
+                >
+                  <X className="w-4 h-4" />
+                </Button>
+              </div>
+
+              {resJourSel.length === 0 ? (
+                <p className="text-xs text-[#6e6a65] uppercase tracking-[0.16em] text-center py-10">
+                  Aucune réservation ce jour
                 </p>
-                <h4 className="font-headline text-lg text-charcoal leading-tight capitalize">
-                  {formatDateLong(jourSel)}
-                </h4>
-              </div>
-              <button
-                onClick={() => setJourSel(null)}
-                className="text-stone-300 hover:text-stone-600 transition-colors mt-1 cursor-pointer"
-              >
-                <IconClose />
-              </button>
-            </div>
+              ) : (
+                <div className="space-y-3.5 max-h-[600px] overflow-y-auto pr-1">
+                  {resJourSel
+                    .slice()
+                    .sort((a, b) => (a.heure || '').localeCompare(b.heure || ''))
+                    .map((r) => (
+                      <div
+                        key={r.id}
+                        className={`rounded-2xl p-4 border transition-colors ${
+                          r.statut === 'annulee'
+                            ? 'bg-[#faf9f7] border-black/[0.05] opacity-65'
+                            : 'bg-[#faf9f7] border-black/[0.07]'
+                        }`}
+                      >
+                        <div className="flex justify-between items-start gap-2 mb-2.5">
+                          <span className="font-semibold text-sm text-[#141413]">
+                            {r.nom}
+                          </span>
+                          <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#141413] border border-black/[0.06]">
+                            <Clock className="w-3 h-3 text-[#845325]" />
+                            {r.heure}
+                          </span>
+                        </div>
 
-            {resJourSel.length === 0 ? (
-              <p className="text-xs text-stone-300 uppercase tracking-widest text-center py-8">
-                Aucune réservation
-              </p>
-            ) : (
-              <div className="space-y-3">
-                {resJourSel
-                  .slice()
-                  .sort((a, b) => (a.heure || '').localeCompare(b.heure || ''))
-                  .map((r) => (
-                    <div
-                      key={r.id}
-                      className={`p-4 border-l-2 ${
-                        r.statut === 'confirmee'  ? 'border-green-400 bg-green-50/50' :
-                        r.statut === 'en_attente' ? 'border-amber-400 bg-amber-50/50' :
-                        'border-red-200 bg-red-50/30 opacity-60'
-                      }`}
-                    >
-                      <div className="flex justify-between items-start mb-2">
-                        <span className="font-label text-xs font-bold uppercase tracking-wide text-stone-800">
-                          {r.nom}
-                        </span>
-                        <span className="font-label text-[9px] text-stone-400">{r.heure}</span>
+                        <div className="flex items-center gap-2.5 mb-3">
+                          <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${STATUT_BADGE[r.statut]}`}>
+                            {STATUT_LABELS[r.statut]}
+                          </span>
+                          <span className="text-xs text-[#6e6a65] inline-flex items-center gap-1">
+                            <Users className="w-3.5 h-3.5 text-[#845325]" />
+                            {r.nb_personnes} pers.
+                          </span>
+                        </div>
+
+                        <div className="space-y-1 text-xs text-[#6e6a65]">
+                          {r.email && (
+                            <p className="flex items-center gap-1.5 truncate">
+                              <Mail className="w-3 h-3 shrink-0" />
+                              <span className="truncate">{r.email}</span>
+                            </p>
+                          )}
+                          {r.telephone && (
+                            <p className="flex items-center gap-1.5">
+                              <Phone className="w-3 h-3 shrink-0" />
+                              {r.telephone}
+                            </p>
+                          )}
+                          {r.message && (
+                            <p className="italic text-[#6e6a65] pt-1 line-clamp-2">
+                              « {r.message} »
+                            </p>
+                          )}
+                        </div>
+
+                        {/* Assignation de table — Shadcn Select */}
+                        {r.statut !== 'annulee' && (
+                          <div className="mt-3.5">
+                            <Select
+                              value={r.table || NO_TABLE}
+                              onValueChange={(val) => onAssignerTable(r.id, val === NO_TABLE ? null : val)}
+                            >
+                              <SelectTrigger className="h-9 rounded-xl bg-white text-xs px-3">
+                                <SelectValue placeholder="Assigner une table" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value={NO_TABLE}>— Table non assignée —</SelectItem>
+                                {(tables || []).map((t) => (
+                                  <SelectItem key={t.id} value={t.id}>
+                                    Table {t.numero}
+                                    {t.capacite ? ` (${t.capacite} pers.)` : ''}
+                                    {t.statut === 'occupee' && r.table !== t.id ? ' · Occupée' : ''}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          </div>
+                        )}
+
+                        {/* Actions rapides */}
+                        <div className="flex items-center gap-2 mt-3.5 pt-3 border-t border-black/[0.06]">
+                          {r.statut === 'en_attente' && (
+                            <>
+                              <Button
+                                type="button"
+                                size="sm"
+                                disabled={processing === r.id}
+                                onClick={() => handleStatut(r.id, 'confirmee')}
+                                className="flex-1 h-8 text-[10px]"
+                              >
+                                <Check className="w-3.5 h-3.5" />
+                                {processing === r.id ? '…' : 'Confirmer'}
+                              </Button>
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="iconSm"
+                                disabled={processing === r.id}
+                                onClick={() => handleStatut(r.id, 'annulee')}
+                                className="h-8 w-8 hover:text-red-600 hover:border-red-200"
+                                title="Annuler"
+                              >
+                                <X className="w-3.5 h-3.5" />
+                              </Button>
+                            </>
+                          )}
+                          {r.statut === 'confirmee' && (
+                            <>
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                disabled={processing === r.id}
+                                onClick={() => handleStatut(r.id, 'en_attente')}
+                                className="flex-1 h-8 text-[10px]"
+                              >
+                                <RotateCcw className="w-3 h-3" />
+                                En attente
+                              </Button>
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="iconSm"
+                                disabled={processing === r.id}
+                                onClick={() => handleStatut(r.id, 'annulee')}
+                                className="h-8 w-8 hover:text-red-600 hover:border-red-200"
+                                title="Annuler"
+                              >
+                                <X className="w-3.5 h-3.5" />
+                              </Button>
+                            </>
+                          )}
+                          {r.statut === 'annulee' && (
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              disabled={processing === r.id}
+                              onClick={() => handleStatut(r.id, 'en_attente')}
+                              className="w-full h-8 text-[10px]"
+                            >
+                              <RotateCcw className="w-3 h-3" />
+                              Rétablir
+                            </Button>
+                          )}
+                        </div>
                       </div>
-
-                      <div className="flex items-center gap-3 mb-3">
-                        <span className={`inline-block px-2 py-0.5 text-[9px] font-bold uppercase tracking-widest ${STATUT_BADGE[r.statut]}`}>
-                          {STATUT_LABELS[r.statut]}
-                        </span>
-                        <span className="text-xs text-stone-400 flex items-center gap-0.5">
-                          {r.nb_personnes} <IconGroup />
-                        </span>
-                      </div>
-
-                      {r.email && <p className="text-[10px] text-stone-400 truncate">{r.email}</p>}
-                      {r.telephone && <p className="text-[10px] text-stone-400">{r.telephone}</p>}
-                      {r.message && (
-                        <p className="text-[10px] text-stone-400 italic mt-1 line-clamp-2">{r.message}</p>
-                      )}
-
-                      {/* Assignation de table */}
-                      {r.statut !== 'annulee' && (
-                        <div className="mt-3">
-                          <select
-                            value={r.table || ''}
-                            onChange={(e) => onAssignerTable(r.id, e.target.value || null)}
-                            className="w-full text-[10px] font-label tracking-wide uppercase border border-stone-200 bg-white text-stone-600 py-1.5 px-2 cursor-pointer hover:border-stone-400 transition-colors focus:outline-none focus:border-primary"
-                          >
-                            <option value="">— Table non assignée —</option>
-                            {(tables || []).map((t) => (
-                              <option key={t.id} value={t.id}>
-                                Table {t.numero}{t.capacite ? ` (${t.capacite} pers.)` : ''}
-                                {t.statut === 'occupee' && r.table !== t.id ? ' ✗' : ''}
-                              </option>
-                            ))}
-                          </select>
-                        </div>
-                      )}
-
-                      {/* Actions rapides */}
-                      {r.statut === 'en_attente' && (
-                        <div className="flex gap-2 mt-3">
-                          <button
-                            onClick={() => handleStatut(r.id, 'confirmee')}
-                            disabled={processing === r.id}
-                            className="flex-1 bg-primary/10 text-primary text-[9px] font-bold uppercase tracking-widest py-1.5 hover:bg-primary hover:text-white transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-                          >
-                            {processing === r.id ? '…' : 'Confirmer'}
-                          </button>
-                          <button
-                            onClick={() => handleStatut(r.id, 'annulee')}
-                            disabled={processing === r.id}
-                            className="px-3 text-stone-300 hover:text-red-500 transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-                          >
-                            <IconClose />
-                          </button>
-                        </div>
-                      )}
-                      {r.statut === 'confirmee' && (
-                        <div className="flex gap-2 mt-3">
-                          <button
-                            onClick={() => handleStatut(r.id, 'en_attente')}
-                            disabled={processing === r.id}
-                            className="text-stone-400 hover:text-stone-800 transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-                            title="Remettre en attente"
-                          >
-                            <IconHistory />
-                          </button>
-                          <button
-                            onClick={() => handleStatut(r.id, 'annulee')}
-                            disabled={processing === r.id}
-                            className="text-stone-400 hover:text-red-500 transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-                            title="Annuler"
-                          >
-                            <IconClose />
-                          </button>
-                        </div>
-                      )}
-                      {r.statut === 'annulee' && (
-                        <button
-                          onClick={() => handleStatut(r.id, 'en_attente')}
-                          disabled={processing === r.id}
-                          className="mt-3 text-stone-400 hover:text-primary transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-                          title="Rétablir"
-                        >
-                          <IconRestore />
-                        </button>
-                      )}
-                    </div>
-                  ))}
-              </div>
-            )}
-          </div>
+                    ))}
+                </div>
+              )}
+            </Card>
+          </motion.div>
         )}
-      </div>
-
+      </AnimatePresence>
     </div>
   )
 }
@@ -415,25 +450,30 @@ export default function Reservations() {
   const [loading, setLoading]           = useState(true)
   const [erreur, setErreur]             = useState(false)
   const [filtre, setFiltre]             = useState('tous')
-  const [vue, setVue]                   = useState('calendrier') // 'liste' | 'calendrier'
+  const [vue, setVue]                   = useState('calendrier')
   const navigate = useNavigate()
   const { rafraichirCount } = useReservationContext()
 
-  // afficherErreur=false pour le chargement auto (Strict Mode double-invocation)
-  // afficherErreur=true uniquement pour le rafraîchissement manuel
   const chargerReservations = async ({ afficherErreur = true } = {}) => {
     setLoading(true)
     setErreur(false)
     let ok = true
     try {
-      const resData = await pb.collection('reservations').getFullList({ sort: '-date,-heure', expand: 'table' })
+      const resData = await pb.collection('reservations').getFullList({
+        sort: '-date,-heure',
+        expand: 'table',
+        requestKey: null,
+      })
       setReservations(resData)
     } catch (e) {
       console.error('[Reservations] Erreur fetch réservations:', e)
       ok = false
     }
     try {
-      const tablesData = await pb.collection('tables').getFullList({ sort: 'numero' })
+      const tablesData = await pb.collection('tables').getFullList({
+        sort: 'numero',
+        requestKey: null,
+      })
       setTables(tablesData)
     } catch (e) {
       console.error('[Reservations] Erreur fetch tables:', e)
@@ -453,21 +493,21 @@ export default function Reservations() {
       try {
         unsubFn = await pb.collection('reservations').subscribe('*', (e) => {
           if (e.action === 'create') {
-            setReservations(prev =>
+            setReservations((prev) =>
               [e.record, ...prev].sort((a, b) => {
                 const d = (b.date || '').localeCompare(a.date || '')
                 return d !== 0 ? d : (b.heure || '').localeCompare(a.heure || '')
               })
             )
           } else if (e.action === 'update') {
-            setReservations(prev => prev.map(r => {
+            setReservations((prev) => prev.map((r) => {
               if (r.id !== e.record.id) return r
               const localTs  = r.updated  ? new Date(r.updated).getTime()         : 0
               const remoteTs = e.record.updated ? new Date(e.record.updated).getTime() : 0
               return remoteTs >= localTs ? e.record : r
             }))
           } else if (e.action === 'delete') {
-            setReservations(prev => prev.filter(r => r.id !== e.record.id))
+            setReservations((prev) => prev.filter((r) => r.id !== e.record.id))
           }
           rafraichirCount()
         })
@@ -486,20 +526,17 @@ export default function Reservations() {
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   const changerStatut = async (id, nouveauStatut) => {
-    // Optimistic update : UI mise à jour immédiatement, sans attendre PocketBase
     setReservations((prev) =>
       prev.map((r) => (r.id === id ? { ...r, statut: nouveauStatut } : r))
     )
     try {
       const result = await pb.collection('reservations').update(id, { statut: nouveauStatut })
-      // On applique le vrai timestamp PocketBase pour protéger contre les events subscription tardifs
       setReservations((prev) =>
         prev.map((r) => (r.id === id ? { ...r, statut: nouveauStatut, updated: result.updated } : r))
       )
       rafraichirCount()
     } catch (e) {
       console.error('Erreur mise à jour statut:', e)
-      // Rollback si PocketBase échoue
       chargerReservations({ afficherErreur: false })
     }
   }
@@ -515,12 +552,10 @@ export default function Reservations() {
         const statutTable = res?.statut === 'confirmee' ? 'occupee' : 'reservee'
         await pb.collection('tables').update(tableId, { statut: statutTable })
       }
-      // Mise à jour locale sans rechargement complet (évite de fermer le panneau calendrier)
-      // On stocke le timestamp updated pour que le subscription n'écrase pas cet état
-      setReservations(prev =>
-        prev.map(r => r.id === reservationId ? { ...r, table: tableId || null, updated: resResult.updated } : r)
+      setReservations((prev) =>
+        prev.map((r) => (r.id === reservationId ? { ...r, table: tableId || null, updated: resResult.updated } : r))
       )
-      const tablesData = await pb.collection('tables').getFullList({ sort: 'numero' })
+      const tablesData = await pb.collection('tables').getFullList({ sort: 'numero', requestKey: null })
       setTables(tablesData)
     } catch (e) {
       console.error('Erreur assignation table:', e)
@@ -540,249 +575,286 @@ export default function Reservations() {
   const confirmeesCouverts = reservations
     .filter((r) => r.statut === 'confirmee')
     .reduce((sum, r) => sum + (r.nb_personnes || 0), 0)
-  const occupation = Math.round((confirmeesCouverts / CAPACITE_MAX) * 100)
+  const occupation = Math.min(100, Math.round((confirmeesCouverts / CAPACITE_MAX) * 100))
 
   const formatDate = (dateStr) => {
-    if (!dateStr) return '—'
-    const d = new Date(dateStr + 'T12:00:00')
-    return d.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase()
+    const ymd = toYMD(dateStr)
+    if (!ymd) return '—'
+    const d = new Date(ymd + 'T12:00:00')
+    if (Number.isNaN(d.getTime())) return '—'
+    return d.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' })
   }
 
   return (
     <AdminLayout>
-
-      {/* ── Header ── */}
-      <header className="flex flex-col xl:flex-row xl:justify-between xl:items-end gap-6 xl:gap-0 mb-8 xl:mb-12">
+      {/* ── Header éditorial sombre arrondi ── */}
+      <div className="rounded-[28px] bg-[#141210] text-white px-7 sm:px-10 py-8 mb-7 flex flex-col xl:flex-row xl:items-center justify-between gap-6 shadow-editorial">
         <div>
-          <h2 className="font-headline text-4xl text-charcoal tracking-tight">Gestion des Réservations</h2>
-          <p className="font-body text-stone-500 mt-2 text-sm max-w-lg">
-            Surveillez les engagements de la table et orchestrez l'expérience culinaire du soir.
+          <Badge variant="darkGlass" className="mb-3">
+            Service en temps réel
+          </Badge>
+          <h2 className="font-editorial text-4xl sm:text-5xl font-light leading-tight">
+            Gestion des <em className="italic text-[#c3af9a]">Réservations</em>
+          </h2>
+          <p className="text-sm text-white/60 mt-1.5 max-w-lg font-light">
+            Orchestrez les tables, validez les demandes et suivez l'occupation du soir en direct.
           </p>
         </div>
-        <div className="flex items-center gap-4 flex-wrap">
-          {/* Toggle vue */}
-          <div className="flex border border-stone-200">
-            <button
-              onClick={() => setVue('liste')}
-              className={`flex items-center gap-2 px-4 py-2.5 text-[10px] font-bold tracking-widest uppercase transition-colors cursor-pointer
-                ${vue === 'liste' ? 'bg-charcoal text-white' : 'text-stone-400 hover:text-charcoal'}`}
-            >
-              <IconList /> Liste
-            </button>
-            <button
-              onClick={() => setVue('calendrier')}
-              className={`flex items-center gap-2 px-4 py-2.5 text-[10px] font-bold tracking-widest uppercase transition-colors cursor-pointer
-                ${vue === 'calendrier' ? 'bg-charcoal text-white' : 'text-stone-400 hover:text-charcoal'}`}
-            >
-              <IconCalGrid /> Calendrier
-            </button>
-          </div>
-          <button
+
+        <div className="flex items-center gap-3 flex-wrap">
+          <Tabs value={vue} onValueChange={setVue}>
+            <TabsList variant="dark">
+              <TabsTrigger value="calendrier" variant="dark">
+                <CalendarDays className="w-3.5 h-3.5" />
+                Calendrier
+              </TabsTrigger>
+              <TabsTrigger value="liste" variant="dark">
+                <List className="w-3.5 h-3.5" />
+                Liste
+              </TabsTrigger>
+            </TabsList>
+          </Tabs>
+
+          <Button
+            type="button"
+            variant="outlineLight"
+            size="icon"
             onClick={() => chargerReservations({ afficherErreur: true })}
             disabled={loading}
             title="Actualiser"
-            className="p-2.5 border border-stone-200 text-stone-400 hover:text-charcoal hover:border-stone-400 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
           >
-            <IconHistory />
-          </button>
-          <button
-            onClick={() => navigate('/reservation')}
-            className="bg-primary text-white px-8 py-3 text-xs font-bold tracking-widest uppercase hover:bg-primary-container transition-all duration-300 cursor-pointer"
-          >
+            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+          </Button>
+
+          <Button type="button" variant="light" onClick={() => navigate('/reservation')}>
+            <Plus className="w-4 h-4" />
             Nouv. Réservation
-          </button>
+          </Button>
         </div>
-      </header>
+      </div>
 
-      {loading ? (
-        <div className="bg-white p-12 text-center text-stone-400 text-sm tracking-widest uppercase">
-          Chargement…
-        </div>
-      ) : erreur ? (
-        <div className="bg-white p-12 text-center">
-          <p className="text-stone-400 text-sm tracking-widest uppercase mb-4">Erreur de chargement</p>
-          <button
-            onClick={() => chargerReservations({ afficherErreur: true })}
-            className="text-xs font-bold tracking-widest uppercase text-primary border border-primary px-6 py-2 hover:bg-primary hover:text-white transition-all cursor-pointer"
-          >
-            Réessayer
-          </button>
-        </div>
-      ) : vue === 'calendrier' ? (
-
-        /* ── Vue Calendrier ── */
-        <VueCalendrier reservations={reservations} onChangerStatut={changerStatut} tables={tables} onAssignerTable={assignerTable} />
-
-      ) : (
-
-        /* ── Vue Liste ── */
-        <>
-          {/* Filtres tabs */}
-          <div className="flex gap-8 border-b border-stone-200 mb-8">
-            {['tous', ...STATUTS].map((s) => (
-              <button
-                key={s}
-                onClick={() => setFiltre(s)}
-                className={`pb-4 text-xs font-bold tracking-widest uppercase transition-colors cursor-pointer ${
-                  filtre === s
-                    ? 'text-primary border-b-2 border-primary'
-                    : 'text-stone-400 hover:text-stone-800'
-                }`}
-              >
-                {FILTRE_LABELS[s]} ({counts[s]})
-              </button>
-            ))}
+      {/* ── KPIs ── */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-7">
+        <Card className="p-6">
+          <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#6e6a65] mb-1">
+            Occupation
+          </p>
+          <p className="font-editorial text-4xl text-[#141413]">{occupation}%</p>
+          <div className="w-full h-1.5 rounded-full bg-[#ecece9] mt-3 overflow-hidden">
+            <motion.div
+              initial={{ width: 0 }}
+              animate={{ width: `${occupation}%` }}
+              transition={{ duration: 0.7, ease: EASE_LUXURY }}
+              className="h-full rounded-full bg-[#141413]"
+            />
           </div>
+        </Card>
+
+        <Card className="p-6">
+          <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#6e6a65] mb-1">
+            Total Couverts
+          </p>
+          <p className="font-editorial text-4xl text-[#141413]">{totalCouverts}</p>
+          <p className="text-xs text-[#6e6a65] mt-2">Sur {reservations.length} demandes</p>
+        </Card>
+
+        <Card className="p-6">
+          <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#6e6a65] mb-1">
+            Confirmées
+          </p>
+          <p className="font-editorial text-4xl text-emerald-700">{counts.confirmee}</p>
+          <p className="text-xs text-[#6e6a65] mt-2">{confirmeesCouverts} couverts validés</p>
+        </Card>
+
+        <Card className="p-6 bg-[#ecece9]/70 border-transparent">
+          <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#845325] mb-1">
+            En attente
+          </p>
+          <p className="font-editorial text-4xl text-[#845325]">
+            {String(counts.en_attente).padStart(2, '0')}
+          </p>
+          <p className="text-xs text-[#6e6a65] mt-2">À confirmer</p>
+        </Card>
+      </div>
+
+      {/* ── Contenu principal ── */}
+      {loading ? (
+        <Card className="p-16 text-center text-xs uppercase tracking-[0.2em] text-[#6e6a65]">
+          Chargement des réservations…
+        </Card>
+      ) : erreur ? (
+        <Card className="p-16 text-center space-y-4">
+          <p className="text-xs uppercase tracking-[0.2em] text-[#6e6a65]">Erreur de chargement</p>
+          <Button type="button" onClick={() => chargerReservations({ afficherErreur: true })}>
+            Réessayer
+          </Button>
+        </Card>
+      ) : vue === 'calendrier' ? (
+        <VueCalendrier
+          reservations={reservations}
+          onChangerStatut={changerStatut}
+          tables={tables}
+          onAssignerTable={assignerTable}
+        />
+      ) : (
+        <div className="space-y-5">
+          {/* Filtres statut — Shadcn Tabs */}
+          <Tabs value={filtre} onValueChange={setFiltre}>
+            <TabsList>
+              {['tous', ...STATUTS].map((s) => (
+                <TabsTrigger key={s} value={s}>
+                  {FILTRE_LABELS[s]} ({counts[s]})
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </Tabs>
 
           {filtrees.length === 0 ? (
-            <div className="bg-white p-12 text-center text-stone-400 text-sm tracking-widest uppercase">
-              Aucune réservation
-            </div>
+            <Card className="p-16 text-center text-xs uppercase tracking-[0.2em] text-[#6e6a65]">
+              Aucune réservation dans ce filtre
+            </Card>
           ) : (
-            <div className="bg-white overflow-hidden">
-              <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="bg-stone-50 text-stone-400 text-[10px] uppercase tracking-[0.2em]">
-                    <th className="px-6 py-4 font-medium">Nom de l'invité</th>
-                    <th className="px-6 py-4 font-medium">Date &amp; Heure</th>
-                    <th className="px-6 py-4 font-medium">Couverts</th>
-                    <th className="px-6 py-4 font-medium">Table</th>
-                    <th className="px-6 py-4 font-medium">Contact</th>
-                    <th className="px-6 py-4 font-medium">Statut</th>
-                    <th className="px-6 py-4 font-medium text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-stone-100">
-                  {filtrees.map((r) => (
-                    <tr
-                      key={r.id}
-                      className={`hover:bg-stone-50/50 transition-colors group ${r.statut === 'annulee' ? 'opacity-60' : ''}`}
-                    >
-                      <td className="px-6 py-6">
-                        <span className="block text-sm font-bold text-stone-800 uppercase tracking-wide">{r.nom}</span>
-                        {r.message && (
-                          <span className="text-[10px] text-stone-400 tracking-wider italic truncate max-w-[160px] block">
-                            {r.message}
-                          </span>
-                        )}
-                      </td>
-                      <td className="px-6 py-6">
-                        <span className="block text-xs text-stone-600 font-medium">{formatDate(r.date)}</span>
-                        <span className="text-xs text-stone-400">{r.heure}</span>
-                      </td>
-                      <td className="px-6 py-6">
-                        <span className="inline-flex items-center text-xs font-bold text-stone-800">
-                          {String(r.nb_personnes).padStart(2, '0')}
-                          <IconGroup />
-                        </span>
-                      </td>
-                      <td className="px-6 py-6">
-                        {r.statut !== 'annulee' ? (
-                          <select
-                            value={r.table || ''}
-                            onChange={(e) => assignerTable(r.id, e.target.value)}
-                            className="border-0 border-b border-stone-200 bg-transparent text-xs font-bold text-stone-700 py-1 focus:outline-none focus:border-primary transition-colors cursor-pointer w-24"
-                          >
-                            <option value="">— Aucune</option>
-                            {tables.map((t) => (
-                              <option key={t.id} value={t.id}>
-                                {t.numero} ({t.capacite}p)
-                              </option>
-                            ))}
-                          </select>
-                        ) : (
-                          <span className="text-xs text-stone-300">—</span>
-                        )}
-                      </td>
-                      <td className="px-6 py-6">
-                        <span className="block text-[11px] text-stone-500">{r.email}</span>
-                        {r.telephone && <span className="text-[11px] text-stone-400">{r.telephone}</span>}
-                      </td>
-                      <td className="px-6 py-6">
-                        <span className={`inline-block px-3 py-1 text-[9px] font-bold uppercase tracking-widest ${STATUT_BADGE[r.statut]}`}>
-                          {STATUT_LABELS[r.statut]}
-                        </span>
-                      </td>
-                      <td className="px-6 py-6 text-right">
-                        {r.statut === 'en_attente' && (
-                          <div className="flex justify-end items-center gap-3">
-                            <button
-                              onClick={() => changerStatut(r.id, 'confirmee')}
-                              className="bg-primary/5 text-primary px-4 py-1 text-[9px] font-bold uppercase tracking-widest hover:bg-primary hover:text-white transition-all cursor-pointer"
-                            >
-                              Confirmer
-                            </button>
-                            <button
-                              onClick={() => changerStatut(r.id, 'annulee')}
-                              className="text-stone-300 hover:text-red-500 transition-colors cursor-pointer"
-                              title="Annuler"
-                            >
-                              <IconClose />
-                            </button>
-                          </div>
-                        )}
-                        {r.statut === 'confirmee' && (
-                          <div className="flex justify-end gap-4 opacity-0 group-hover:opacity-100 transition-opacity">
-                            <button
-                              onClick={() => changerStatut(r.id, 'en_attente')}
-                              className="text-stone-400 hover:text-stone-800 transition-colors cursor-pointer"
-                              title="Remettre en attente"
-                            >
-                              <IconHistory />
-                            </button>
-                            <button
-                              onClick={() => changerStatut(r.id, 'annulee')}
-                              className="text-stone-400 hover:text-red-500 transition-colors cursor-pointer"
-                              title="Annuler"
-                            >
-                              <IconClose />
-                            </button>
-                          </div>
-                        )}
-                        {r.statut === 'annulee' && (
-                          <div className="flex justify-end gap-4 opacity-0 group-hover:opacity-100 transition-opacity">
-                            <button
-                              onClick={() => changerStatut(r.id, 'en_attente')}
-                              className="text-stone-400 hover:text-primary transition-colors cursor-pointer"
-                              title="Rétablir"
-                            >
-                              <IconRestore />
-                            </button>
-                          </div>
-                        )}
-                      </td>
+            <Card className="overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="bg-[#faf9f7] border-b border-black/[0.06] text-[#6e6a65] text-[10px] uppercase tracking-[0.16em]">
+                      <th className="px-6 py-4 font-semibold">Invité</th>
+                      <th className="px-6 py-4 font-semibold">Date &amp; Heure</th>
+                      <th className="px-6 py-4 font-semibold">Couverts</th>
+                      <th className="px-6 py-4 font-semibold">Table</th>
+                      <th className="px-6 py-4 font-semibold">Contact</th>
+                      <th className="px-6 py-4 font-semibold">Statut</th>
+                      <th className="px-6 py-4 font-semibold text-right">Actions</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody className="divide-y divide-black/[0.05]">
+                    {filtrees.map((r) => (
+                      <tr
+                        key={r.id}
+                        className={`hover:bg-[#faf9f7]/80 transition-colors ${r.statut === 'annulee' ? 'opacity-60' : ''}`}
+                      >
+                        <td className="px-6 py-5">
+                          <span className="block text-sm font-semibold text-[#141413]">{r.nom}</span>
+                          {r.message && (
+                            <span className="text-xs text-[#6e6a65] italic truncate max-w-[180px] block mt-0.5">
+                              {r.message}
+                            </span>
+                          )}
+                        </td>
+                        <td className="px-6 py-5">
+                          <span className="block text-xs font-semibold text-[#141413]">{formatDate(r.date)}</span>
+                          <span className="text-xs text-[#6e6a65]">{r.heure}</span>
+                        </td>
+                        <td className="px-6 py-5">
+                          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#141413]">
+                            <Users className="w-3.5 h-3.5 text-[#845325]" />
+                            {String(r.nb_personnes).padStart(2, '0')}
+                          </span>
+                        </td>
+                        <td className="px-6 py-5 min-w-[165px]">
+                          {r.statut !== 'annulee' ? (
+                            <Select
+                              value={r.table || NO_TABLE}
+                              onValueChange={(val) => assignerTable(r.id, val === NO_TABLE ? null : val)}
+                            >
+                              <SelectTrigger className="h-9 rounded-xl text-xs px-3 bg-white">
+                                <SelectValue placeholder="— Aucune" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value={NO_TABLE}>— Aucune</SelectItem>
+                                {tables.map((t) => (
+                                  <SelectItem key={t.id} value={t.id}>
+                                    T{t.numero} ({t.capacite}p)
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          ) : (
+                            <span className="text-xs text-[#6e6a65]/50">—</span>
+                          )}
+                        </td>
+                        <td className="px-6 py-5">
+                          <span className="block text-xs text-[#141413]">{r.email}</span>
+                          {r.telephone && <span className="text-xs text-[#6e6a65]">{r.telephone}</span>}
+                        </td>
+                        <td className="px-6 py-5">
+                          <span className={`inline-flex rounded-full px-3 py-1 text-[10px] font-semibold uppercase tracking-wider ${STATUT_BADGE[r.statut]}`}>
+                            {STATUT_LABELS[r.statut]}
+                          </span>
+                        </td>
+                        <td className="px-6 py-5 text-right">
+                          <div className="inline-flex items-center justify-end gap-2">
+                            {r.statut === 'en_attente' && (
+                              <>
+                                <Button
+                                  type="button"
+                                  size="sm"
+                                  onClick={() => changerStatut(r.id, 'confirmee')}
+                                  className="h-8 px-3.5 text-[10px]"
+                                >
+                                  <Check className="w-3.5 h-3.5" />
+                                  Confirmer
+                                </Button>
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  size="iconSm"
+                                  onClick={() => changerStatut(r.id, 'annulee')}
+                                  className="h-8 w-8 hover:text-red-600 hover:border-red-200"
+                                  title="Annuler"
+                                >
+                                  <X className="w-3.5 h-3.5" />
+                                </Button>
+                              </>
+                            )}
+                            {r.statut === 'confirmee' && (
+                              <>
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  size="iconSm"
+                                  onClick={() => changerStatut(r.id, 'en_attente')}
+                                  className="h-8 w-8"
+                                  title="Remettre en attente"
+                                >
+                                  <RotateCcw className="w-3.5 h-3.5" />
+                                </Button>
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  size="iconSm"
+                                  onClick={() => changerStatut(r.id, 'annulee')}
+                                  className="h-8 w-8 hover:text-red-600 hover:border-red-200"
+                                  title="Annuler"
+                                >
+                                  <X className="w-3.5 h-3.5" />
+                                </Button>
+                              </>
+                            )}
+                            {r.statut === 'annulee' && (
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={() => changerStatut(r.id, 'en_attente')}
+                                className="h-8 px-3 text-[10px]"
+                              >
+                                <RotateCcw className="w-3 h-3" />
+                                Rétablir
+                              </Button>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </Card>
           )}
-        </>
+        </div>
       )}
-
-      {/* ── Stats ── */}
-      <footer className="mt-12 grid grid-cols-2 md:grid-cols-4 gap-0">
-        <div className="bg-white p-8 border-l-2 border-primary">
-          <p className="text-[10px] text-stone-400 uppercase tracking-widest mb-1">Occupation</p>
-          <p className="font-headline text-2xl text-stone-800">{occupation}%</p>
-          <div className="w-full bg-stone-100 h-px mt-4">
-            <div className="bg-primary h-full transition-all duration-700" style={{ width: `${occupation}%` }} />
-          </div>
-        </div>
-        <div className="bg-white p-8 border-l border-stone-200">
-          <p className="text-[10px] text-stone-400 uppercase tracking-widest mb-1">Total Couverts</p>
-          <p className="font-headline text-2xl text-stone-800">{totalCouverts}</p>
-        </div>
-        <div className="bg-white p-8 border-l border-stone-200">
-          <p className="text-[10px] text-stone-400 uppercase tracking-widest mb-1">Confirmées</p>
-          <p className="font-headline text-2xl text-stone-800">{counts.confirmee}</p>
-        </div>
-        <div className="bg-white p-8 border-l border-stone-200">
-          <p className="text-[10px] text-stone-400 uppercase tracking-widest mb-1">En attente</p>
-          <p className="font-headline text-2xl text-primary">{String(counts.en_attente).padStart(2, '0')}</p>
-        </div>
-      </footer>
-
     </AdminLayout>
   )
 }

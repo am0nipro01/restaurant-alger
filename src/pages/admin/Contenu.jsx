@@ -1,8 +1,23 @@
 import { useEffect, useState } from 'react'
+import {
+  BookOpen,
+  Check,
+  FileText,
+  Globe,
+  Megaphone,
+  Plus,
+  Save,
+  Sparkles,
+  Trash2,
+  Users,
+} from 'lucide-react'
 import AdminLayout from '../../components/layout/AdminLayout'
 import pb from '../../lib/pocketbase'
-
-// ── Config ──────────────────────────────────────────────────────────────────
+import { Button } from '../../components/ui/button'
+import { Badge } from '../../components/ui/badge'
+import { Card } from '../../components/ui/card'
+import { Input, Label, Textarea } from '../../components/ui/input'
+import { Tabs, TabsList, TabsTrigger } from '../../components/ui/tabs'
 
 const LANGUES = [
   { code: 'fr', label: 'FR', dir: 'ltr' },
@@ -11,10 +26,10 @@ const LANGUES = [
 ]
 
 const SECTIONS = [
-  { key: 'hero',       label: 'Hero' },
-  { key: 'editorial',  label: 'Éditoriale' },
-  { key: 'equipe',     label: 'Équipe' },
-  { key: 'cta',        label: 'CTA' },
+  { key: 'hero',      label: 'Hero',       icon: Sparkles },
+  { key: 'editorial', label: 'Éditoriale', icon: BookOpen },
+  { key: 'equipe',    label: 'Équipe',     icon: Users },
+  { key: 'cta',       label: 'CTA',        icon: Megaphone },
 ]
 
 const EMPTY_DATA = {
@@ -26,38 +41,27 @@ const EMPTY_DATA = {
   cta_titre: '', cta_desc: '', cta_btn: '',
 }
 
-// ── Styles ───────────────────────────────────────────────────────────────────
-
-const inputSm  = 'w-full bg-transparent border-0 border-b border-stone-200 py-3 font-body text-sm focus:outline-none focus:border-primary transition-colors placeholder:text-stone-300 text-charcoal'
-const inputLg  = 'w-full bg-transparent border-0 border-b border-stone-200 py-3 font-headline text-3xl focus:outline-none focus:border-primary transition-colors placeholder:text-stone-200 text-charcoal'
-const inputMd  = 'w-full bg-transparent border-0 border-b border-stone-200 py-3 font-headline text-2xl focus:outline-none focus:border-primary transition-colors placeholder:text-stone-200 text-charcoal'
-const textarea = 'w-full bg-transparent border border-stone-200 p-4 font-body text-sm leading-relaxed focus:outline-none focus:border-primary transition-colors text-stone-700 resize-none'
-const labelCls = 'block font-label text-[10px] tracking-[0.2em] uppercase text-stone-400 mb-2'
-
-// ── Composants helpers ────────────────────────────────────────────────────────
-
-function SectionTitle({ children }) {
+function SectionHeading({ title, description }) {
   return (
-    <div className="border-b border-stone-100 pb-4 mb-2">
-      <h3 className="font-headline text-xl text-charcoal">{children}</h3>
+    <div className="pb-5 mb-6 border-b border-black/[0.06]">
+      <h3 className="font-editorial text-3xl text-[#141413]">{title}</h3>
+      {description && <p className="text-xs text-[#6e6a65] mt-1">{description}</p>}
     </div>
   )
 }
 
 function Field({ label, hint, children }) {
   return (
-    <div className="space-y-2">
-      <label className={labelCls}>{label}</label>
+    <div>
+      <Label>{label}</Label>
       {children}
-      {hint && <p className="text-[11px] text-stone-300 italic mt-1">{hint}</p>}
+      {hint && <p className="text-[11px] text-[#6e6a65] mt-1.5">{hint}</p>}
     </div>
   )
 }
 
-// ── Page principale ──────────────────────────────────────────────────────────
-
 export default function Contenu() {
-  const [data, setData]       = useState({
+  const [data, setData] = useState({
     fr: { ...EMPTY_DATA },
     en: { ...EMPTY_DATA },
     ar: { ...EMPTY_DATA },
@@ -66,15 +70,16 @@ export default function Contenu() {
   const [langue, setLangue]   = useState('fr')
   const [section, setSection] = useState('hero')
   const [loading, setLoading] = useState(true)
+  const [saving, setSaving]   = useState(false)
   const [statut, setStatut]   = useState(null) // null | 'ok' | 'erreur'
 
-  // ── Chargement initial (les 3 langues)
   useEffect(() => {
     const charger = async () => {
       setLoading(true)
       try {
         const records = await pb.collection('pages_contenu').getFullList({
           filter: 'page = "histoire"',
+          requestKey: null,
         })
         const newData = {
           fr: { ...EMPTY_DATA },
@@ -87,7 +92,6 @@ export default function Contenu() {
           if (!['fr', 'en', 'ar'].includes(r.langue)) return
           newIds[r.langue] = r.id
           try {
-            // contenu_json (natif json) en priorité, sinon legacy contenu (editor)
             const raw = r.contenu_json || r.contenu
             const parsed = typeof raw === 'string' ? JSON.parse(raw) : (raw || {})
             newData[r.langue] = { ...EMPTY_DATA, ...parsed }
@@ -106,7 +110,6 @@ export default function Contenu() {
     charger()
   }, [])
 
-  // ── Helpers mutation
   const setField = (field, value) => {
     setData((prev) => ({
       ...prev,
@@ -128,8 +131,8 @@ export default function Contenu() {
     setField('membres', (data[langue].membres || []).filter((_, i) => i !== index))
   }
 
-  // ── Sauvegarde (langue courante seulement)
   const sauvegarder = async () => {
+    setSaving(true)
     setStatut(null)
     try {
       const contenu_json = data[langue]
@@ -149,6 +152,7 @@ export default function Contenu() {
       console.error(e)
       setStatut('erreur')
     }
+    setSaving(false)
   }
 
   const d   = data[langue]
@@ -156,384 +160,341 @@ export default function Contenu() {
 
   return (
     <AdminLayout>
-
-      {/* ── Header ── */}
-      <header className="mb-12 max-w-5xl lg:mx-auto">
-        <div className="flex justify-between items-end border-b border-stone-100 pb-8">
-          <div>
-            <h2 className="font-headline text-4xl text-charcoal tracking-tight">Notre Histoire</h2>
-            <p className="text-stone-400 mt-2 font-body text-sm italic">
-              Contenu éditorial de la page publique · langue active : <strong className="uppercase">{langue}</strong>
-            </p>
-          </div>
-          <div className="flex items-center gap-5">
-            {statut === 'ok' && (
-              <span className="text-xs text-green-600 tracking-wider uppercase">✓ Enregistré</span>
-            )}
-            {statut === 'erreur' && (
-              <span className="text-xs text-red-500 tracking-wider uppercase">Erreur</span>
-            )}
-            <button
-              onClick={sauvegarder}
-              className="bg-primary px-10 py-4 text-white font-body text-xs tracking-[0.2em] uppercase hover:bg-primary-container transition-colors duration-300"
-            >
-              Enregistrer
-            </button>
-          </div>
+      {/* ── Header sombre arrondi ── */}
+      <div className="rounded-[28px] bg-[#141210] text-white px-7 sm:px-10 py-8 mb-7 flex flex-col lg:flex-row lg:items-center justify-between gap-6 shadow-editorial">
+        <div>
+          <Badge variant="darkGlass" className="mb-3">
+            <FileText className="w-3 h-3 text-[#c3af9a]" />
+            Éditeur multilingue · {langue.toUpperCase()}
+          </Badge>
+          <h2 className="font-editorial text-4xl sm:text-5xl font-light leading-tight">
+            Notre <em className="italic text-[#c3af9a]">Histoire</em>
+          </h2>
+          <p className="text-sm text-white/60 mt-1.5 font-light">
+            Personnalisez le récit, la vision et l'équipe affichés sur la page publique.
+          </p>
         </div>
-      </header>
+
+        <div className="flex flex-wrap items-center gap-3">
+          {/* Sélecteur langue — Shadcn Tabs */}
+          <Tabs value={langue} onValueChange={setLangue}>
+            <TabsList variant="dark">
+              {LANGUES.map((l) => (
+                <TabsTrigger key={l.code} value={l.code} variant="dark" className="px-4">
+                  {l.label}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </Tabs>
+
+          {statut === 'ok' && (
+            <Badge variant="darkGlass" className="text-emerald-300 border-emerald-400/30">
+              <Check className="w-3.5 h-3.5" />
+              Enregistré
+            </Badge>
+          )}
+          {statut === 'erreur' && (
+            <Badge variant="darkGlass" className="text-red-300 border-red-400/30">
+              Erreur
+            </Badge>
+          )}
+
+          <Button type="button" variant="light" size="lg" onClick={sauvegarder} disabled={saving}>
+            <Save className="w-4 h-4" />
+            {saving ? 'Enregistrement…' : 'Enregistrer'}
+          </Button>
+        </div>
+      </div>
 
       {loading ? (
-        <div className="text-stone-400 text-sm tracking-widest uppercase text-center py-24">
-          Chargement…
-        </div>
+        <Card className="p-16 text-center text-xs uppercase tracking-[0.2em] text-[#6e6a65]">
+          Chargement du contenu…
+        </Card>
       ) : (
-        <div className="max-w-5xl lg:mx-auto grid grid-cols-12 gap-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-          {/* ── Sidebar gauche ── */}
-          <div className="col-span-3 space-y-10">
-
-            {/* Langue */}
-            <section>
-              <p className="font-label text-[10px] tracking-[0.2em] uppercase text-primary font-bold mb-5">
-                Langue
+          {/* ── Sidebar sections ── */}
+          <div className="lg:col-span-3 space-y-5">
+            <div className="rounded-[24px] bg-[#ecece9]/75 p-5 space-y-2">
+              <p className="text-[10px] font-semibold tracking-[0.16em] uppercase text-[#6e6a65] px-2 pb-1">
+                Sections
               </p>
-              <div className="flex gap-2">
-                {LANGUES.map((l) => (
-                  <button
-                    key={l.code}
-                    type="button"
-                    onClick={() => setLangue(l.code)}
-                    className={`flex-1 py-2 text-xs font-bold uppercase tracking-wide border transition-all ${
-                      langue === l.code
-                        ? 'border-primary text-primary bg-primary/5'
-                        : 'border-stone-200 text-stone-400 hover:border-stone-400 hover:text-charcoal'
-                    }`}
-                  >
-                    {l.label}
-                  </button>
-                ))}
-              </div>
-            </section>
-
-            {/* Sections */}
-            <section>
-              <p className="font-label text-[10px] tracking-[0.2em] uppercase text-primary font-bold mb-5">
-                Section
-              </p>
-              <div className="space-y-1">
-                {SECTIONS.map((s) => (
+              {SECTIONS.map((s) => {
+                const Icon = s.icon
+                const active = section === s.key
+                return (
                   <button
                     key={s.key}
                     type="button"
                     onClick={() => setSection(s.key)}
-                    className={`w-full text-left font-body text-sm py-2 px-3 transition-colors ${
-                      section === s.key
-                        ? 'bg-primary/5 text-primary font-medium'
-                        : 'text-stone-400 hover:text-charcoal hover:bg-stone-50'
+                    className={`w-full flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium transition-all cursor-pointer ${
+                      active
+                        ? 'bg-[#141413] text-white shadow-sm'
+                        : 'bg-white/80 text-[#6e6a65] hover:bg-white hover:text-[#141413]'
                     }`}
                   >
-                    {s.label}
+                    <Icon className="w-4 h-4 shrink-0" />
+                    <span>{s.label}</span>
                   </button>
-                ))}
-              </div>
-            </section>
+                )
+              })}
+            </div>
 
-            {/* Conseil contextuel */}
-            <section className="pt-2">
-              <div className="bg-[#f4f4f0] p-5 space-y-3">
-                <h4 className="font-headline text-sm italic text-stone-500">Conseil</h4>
-                <p className="text-xs text-stone-400 leading-relaxed">
-                  {langue === 'ar'
-                    ? 'Vérifiez la mise en page RTL sur la page publique après enregistrement.'
-                    : 'Les champs vides affichent le texte par défaut en ' + (langue === 'fr' ? 'français' : 'anglais') + '.'}
-                </p>
-                <p className="text-xs text-stone-300 leading-relaxed">
-                  Chaque langue se sauvegarde indépendamment.
-                </p>
+            <div className="rounded-[24px] bg-white border border-black/[0.06] p-5 space-y-2.5">
+              <div className="flex items-center gap-2 text-xs font-semibold text-[#141413]">
+                <Globe className="w-4 h-4 text-[#845325]" />
+                Conseil d'édition
               </div>
-            </section>
-
+              <p className="text-xs text-[#6e6a65] leading-relaxed">
+                {langue === 'ar'
+                  ? 'Le mode RTL est automatiquement appliqué. Vérifiez le rendu sur la page publique après sauvegarde.'
+                  : `Les champs laissés vides utilisent automatiquement les textes par défaut en ${langue === 'fr' ? 'français' : 'anglais'}.`}
+              </p>
+            </div>
           </div>
 
           {/* ── Éditeur principal ── */}
-          <div className="col-span-9">
-            <div className="bg-white p-10 space-y-10" dir={dir}>
+          <Card className="lg:col-span-9 p-6 sm:p-10" dir={dir}>
+            {section === 'hero' && (
+              <div className="space-y-6">
+                <SectionHeading
+                  title="Hero"
+                  description="Bannière d'ouverture de la page Notre Histoire."
+                />
+                <Field
+                  label="Label / Chapeau"
+                  hint="Affiché en badge discret au-dessus du titre."
+                >
+                  <Input
+                    value={d.hero_label}
+                    onChange={(e) => setField('hero_label', e.target.value)}
+                    placeholder="Ex : L'Héritage"
+                    dir={dir}
+                  />
+                </Field>
+                <Field label="Titre principal">
+                  <Input
+                    value={d.hero_titre}
+                    onChange={(e) => setField('hero_titre', e.target.value)}
+                    placeholder="Ex : Notre Histoire"
+                    className="h-14 font-editorial text-2xl"
+                    dir={dir}
+                  />
+                </Field>
+              </div>
+            )}
 
-              {/* ─────────── HERO ─────────── */}
-              {section === 'hero' && (
-                <>
-                  <SectionTitle>Hero</SectionTitle>
-
-                  <Field
-                    label="Label / Chapeau"
-                    hint="Texte affiché au-dessus du titre en petites majuscules espacées."
-                  >
-                    <input
-                      type="text"
-                      className={inputSm}
-                      value={d.hero_label}
-                      onChange={(e) => setField('hero_label', e.target.value)}
-                      placeholder="ex : Héritage Culinaire"
-                      dir={dir}
-                    />
-                  </Field>
-
-                  <Field label="Titre principal">
-                    <input
-                      type="text"
-                      className={inputLg}
-                      value={d.hero_titre}
-                      onChange={(e) => setField('hero_titre', e.target.value)}
-                      placeholder="ex : Notre Histoire"
-                      dir={dir}
-                    />
-                  </Field>
-                </>
-              )}
-
-              {/* ─────────── ÉDITORIALE ─────────── */}
-              {section === 'editorial' && (
-                <>
-                  <SectionTitle>Section Éditoriale</SectionTitle>
-
-                  <Field
-                    label="Citation d'introduction"
-                    hint="Affichée en grande typographie à gauche de la section."
-                  >
-                    <textarea
-                      rows={3}
-                      className={textarea}
-                      value={d.intro_citation}
-                      onChange={(e) => setField('intro_citation', e.target.value)}
-                      placeholder='ex : « Une cuisine qui se souvient… »'
-                      dir={dir}
-                    />
-                  </Field>
-
+            {section === 'editorial' && (
+              <div className="space-y-6">
+                <SectionHeading
+                  title="Section Éditoriale"
+                  description="Citation d'introduction, récit de la maison et vision contemporaine."
+                />
+                <Field
+                  label="Citation d'introduction"
+                  hint="Affichée en grande typographie éditoriale."
+                >
+                  <Textarea
+                    rows={3}
+                    value={d.intro_citation}
+                    onChange={(e) => setField('intro_citation', e.target.value)}
+                    placeholder="Ex : Au cœur d'Alger la Blanche…"
+                    dir={dir}
+                  />
+                </Field>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                   <Field label="Paragraphe 1">
-                    <textarea
+                    <Textarea
                       rows={4}
-                      className={textarea}
                       value={d.intro_p1}
                       onChange={(e) => setField('intro_p1', e.target.value)}
                       dir={dir}
                     />
                   </Field>
-
                   <Field label="Paragraphe 2">
-                    <textarea
+                    <Textarea
                       rows={4}
-                      className={textarea}
                       value={d.intro_p2}
                       onChange={(e) => setField('intro_p2', e.target.value)}
                       dir={dir}
                     />
                   </Field>
+                </div>
 
-                  <div className="border-t border-stone-100 pt-6">
-                    <p className="font-label text-[10px] tracking-widest uppercase text-stone-300 mb-6">
-                      Sous-section Modernité
-                    </p>
-                  </div>
-
+                <div className="pt-4 border-t border-black/[0.06] space-y-5">
+                  <Badge variant="linen">Sous-section Modernité</Badge>
                   <Field label="Titre de la sous-section">
-                    <input
-                      type="text"
-                      className={inputSm}
+                    <Input
                       value={d.modernite_titre}
                       onChange={(e) => setField('modernite_titre', e.target.value)}
-                      placeholder="ex : L'Essence de la Modernité"
+                      placeholder="Ex : L'Essence de la Modernité"
                       dir={dir}
                     />
                   </Field>
-
-                  <Field label="Paragraphe 1">
-                    <textarea
-                      rows={4}
-                      className={textarea}
-                      value={d.modernite_p1}
-                      onChange={(e) => setField('modernite_p1', e.target.value)}
-                      dir={dir}
-                    />
-                  </Field>
-
-                  <Field label="Paragraphe 2">
-                    <textarea
-                      rows={4}
-                      className={textarea}
-                      value={d.modernite_p2}
-                      onChange={(e) => setField('modernite_p2', e.target.value)}
-                      dir={dir}
-                    />
-                  </Field>
-                </>
-              )}
-
-              {/* ─────────── ÉQUIPE ─────────── */}
-              {section === 'equipe' && (
-                <>
-                  <SectionTitle>L'Équipe</SectionTitle>
-
-                  <div className="grid grid-cols-2 gap-6">
-                    <Field label="Label / Chapeau">
-                      <input
-                        type="text"
-                        className={inputSm}
-                        value={d.collectif_label}
-                        onChange={(e) => setField('collectif_label', e.target.value)}
-                        placeholder="ex : Le Collectif"
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <Field label="Paragraphe 1">
+                      <Textarea
+                        rows={4}
+                        value={d.modernite_p1}
+                        onChange={(e) => setField('modernite_p1', e.target.value)}
                         dir={dir}
                       />
                     </Field>
-                    <Field label="Titre de la section">
-                      <input
-                        type="text"
-                        className={inputSm}
-                        value={d.collectif_titre}
-                        onChange={(e) => setField('collectif_titre', e.target.value)}
-                        placeholder="ex : Nos Artisans"
+                    <Field label="Paragraphe 2">
+                      <Textarea
+                        rows={4}
+                        value={d.modernite_p2}
+                        onChange={(e) => setField('modernite_p2', e.target.value)}
                         dir={dir}
                       />
                     </Field>
                   </div>
+                </div>
+              </div>
+            )}
 
-                  <Field label="Description de l'équipe">
-                    <textarea
-                      rows={3}
-                      className={textarea}
-                      value={d.collectif_desc}
-                      onChange={(e) => setField('collectif_desc', e.target.value)}
+            {section === 'equipe' && (
+              <div className="space-y-6">
+                <SectionHeading
+                  title="L'Équipe"
+                  description="Présentation des chefs et artisans de la maison."
+                />
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                  <Field label="Label / Chapeau">
+                    <Input
+                      value={d.collectif_label}
+                      onChange={(e) => setField('collectif_label', e.target.value)}
+                      placeholder="Ex : Le Collectif"
                       dir={dir}
                     />
                   </Field>
+                  <Field label="Titre de la section">
+                    <Input
+                      value={d.collectif_titre}
+                      onChange={(e) => setField('collectif_titre', e.target.value)}
+                      placeholder="Ex : Une Vision Partagée"
+                      dir={dir}
+                    />
+                  </Field>
+                </div>
 
-                  {/* ── Liste des membres ── */}
-                  <div className="border-t border-stone-100 pt-8 space-y-8">
-                    <div className="flex items-center justify-between">
-                      <p className="font-label text-[10px] tracking-widest uppercase text-stone-400">
-                        Membres ({(d.membres || []).length})
-                      </p>
-                      <button
-                        type="button"
-                        onClick={addMembre}
-                        className="text-xs font-bold tracking-widest uppercase text-primary hover:text-primary-container border border-primary hover:border-primary-container px-4 py-2 transition-colors"
-                      >
-                        + Ajouter un membre
-                      </button>
+                <Field label="Description de l'équipe">
+                  <Textarea
+                    rows={3}
+                    value={d.collectif_desc}
+                    onChange={(e) => setField('collectif_desc', e.target.value)}
+                    dir={dir}
+                  />
+                </Field>
+
+                <div className="pt-6 border-t border-black/[0.06] space-y-5">
+                  <div className="flex items-center justify-between">
+                    <Badge variant="linen">Membres ({(d.membres || []).length})</Badge>
+                    <Button type="button" variant="outline" size="sm" onClick={addMembre}>
+                      <Plus className="w-3.5 h-3.5" />
+                      Ajouter un membre
+                    </Button>
+                  </div>
+
+                  {(d.membres || []).length === 0 && (
+                    <div className="rounded-2xl bg-[#faf9f7] border border-dashed border-black/10 p-8 text-center text-xs text-[#6e6a65]">
+                      Aucun membre personnalisé — le site affiche l'équipe par défaut (Yasmine Amara, Malik Benali, Samy Khelil).
                     </div>
+                  )}
 
-                    {(d.membres || []).length === 0 && (
-                      <p className="text-sm text-stone-300 italic text-center py-8 border border-dashed border-stone-200">
-                        Aucun membre renseigné — le site affichera l'équipe par défaut.
-                      </p>
-                    )}
-
-                    {(d.membres || []).map((m, i) => (
-                      <div key={i} className="bg-stone-50 p-6 space-y-5">
-                        <div className="flex items-center justify-between">
-                          <span className="font-label text-[10px] tracking-widest uppercase text-stone-400">
-                            Membre {i + 1}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => removeMembre(i)}
-                            className="text-[10px] tracking-widest uppercase text-red-400 hover:text-red-600 transition-colors"
-                          >
-                            Supprimer
-                          </button>
-                        </div>
-                        <div className="grid grid-cols-2 gap-5">
-                          <div>
-                            <label className={labelCls}>Nom</label>
-                            <input
-                              type="text"
-                              className={inputSm}
-                              value={m.nom}
-                              onChange={(e) => setMembre(i, 'nom', e.target.value)}
-                              placeholder="Prénom Nom"
-                              dir={dir}
-                            />
-                          </div>
-                          <div>
-                            <label className={labelCls}>Rôle / Titre</label>
-                            <input
-                              type="text"
-                              className={inputSm}
-                              value={m.role}
-                              onChange={(e) => setMembre(i, 'role', e.target.value)}
-                              placeholder="Chef de Cuisine"
-                              dir={dir}
-                            />
-                          </div>
+                  {(d.membres || []).map((m, i) => (
+                    <div key={i} className="rounded-2xl bg-[#faf9f7] border border-black/[0.06] p-5 space-y-4">
+                      <div className="flex items-center justify-between">
+                        <Badge variant="outline">Membre {i + 1}</Badge>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="iconSm"
+                          onClick={() => removeMembre(i)}
+                          className="h-8 w-8 hover:text-red-600 hover:border-red-200"
+                          title="Supprimer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </Button>
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                          <Label>Nom</Label>
+                          <Input
+                            className="bg-white"
+                            value={m.nom}
+                            onChange={(e) => setMembre(i, 'nom', e.target.value)}
+                            placeholder="Prénom Nom"
+                            dir={dir}
+                          />
                         </div>
                         <div>
-                          <label className={labelCls}>Courte biographie</label>
-                          <textarea
-                            rows={3}
-                            className={textarea}
-                            value={m.bio}
-                            onChange={(e) => setMembre(i, 'bio', e.target.value)}
+                          <Label>Rôle / Titre</Label>
+                          <Input
+                            className="bg-white"
+                            value={m.role}
+                            onChange={(e) => setMembre(i, 'role', e.target.value)}
+                            placeholder="Chef de Cuisine"
                             dir={dir}
                           />
                         </div>
                       </div>
-                    ))}
-                  </div>
-                </>
-              )}
+                      <div>
+                        <Label>Courte biographie</Label>
+                        <Textarea
+                          rows={2}
+                          className="bg-white"
+                          value={m.bio}
+                          onChange={(e) => setMembre(i, 'bio', e.target.value)}
+                          dir={dir}
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
 
-              {/* ─────────── CTA ─────────── */}
-              {section === 'cta' && (
-                <>
-                  <SectionTitle>Appel à l'Action (CTA)</SectionTitle>
-
-                  <Field label="Titre">
-                    <input
-                      type="text"
-                      className={inputMd}
-                      value={d.cta_titre}
-                      onChange={(e) => setField('cta_titre', e.target.value)}
-                      placeholder="ex : Rejoignez-nous à table"
-                      dir={dir}
-                    />
-                  </Field>
-
-                  <Field label="Description">
-                    <textarea
-                      rows={3}
-                      className={textarea}
-                      value={d.cta_desc}
-                      onChange={(e) => setField('cta_desc', e.target.value)}
-                      dir={dir}
-                    />
-                  </Field>
-
-                  <Field
-                    label="Texte du bouton de réservation"
-                    hint="Affiché sur le bouton qui mène vers /reservation."
-                  >
-                    <input
-                      type="text"
-                      className={inputSm}
-                      value={d.cta_btn}
-                      onChange={(e) => setField('cta_btn', e.target.value)}
-                      placeholder="ex : Réserver une Table"
-                      dir={dir}
-                    />
-                  </Field>
-                </>
-              )}
-
-            </div>
-          </div>
-
+            {section === 'cta' && (
+              <div className="space-y-6">
+                <SectionHeading
+                  title="Appel à l'Action"
+                  description="Bannière sombre de bas de page invitant à réserver."
+                />
+                <Field label="Titre">
+                  <Input
+                    value={d.cta_titre}
+                    onChange={(e) => setField('cta_titre', e.target.value)}
+                    placeholder="Ex : Venez nous rendre visite"
+                    className="h-14 font-editorial text-2xl"
+                    dir={dir}
+                  />
+                </Field>
+                <Field label="Description">
+                  <Textarea
+                    rows={3}
+                    value={d.cta_desc}
+                    onChange={(e) => setField('cta_desc', e.target.value)}
+                    dir={dir}
+                  />
+                </Field>
+                <Field
+                  label="Texte du bouton"
+                  hint="Dirige le visiteur vers la page /reservation."
+                >
+                  <Input
+                    value={d.cta_btn}
+                    onChange={(e) => setField('cta_btn', e.target.value)}
+                    placeholder="Ex : Réserver une table"
+                    dir={dir}
+                  />
+                </Field>
+              </div>
+            )}
+          </Card>
         </div>
       )}
-
-      {/* Accent décoratif */}
-      <div className="fixed top-0 right-0 -z-10 w-1/3 h-screen bg-[#efeeea]/50 pointer-events-none" />
-
     </AdminLayout>
   )
 }

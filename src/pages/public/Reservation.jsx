@@ -2,14 +2,23 @@ import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { motion } from 'motion/react'
-import { Calendar, CheckCircle2, Clock, Sparkles, Users } from 'lucide-react'
+import { CheckCircle2, Sparkles, Users } from 'lucide-react'
 import { genererCreneaux, verifierCapacite, creerReservation } from '../../lib/reservations'
 import { MEDIA } from '../../lib/media'
 import PublicLayout from '../../components/layout/PublicLayout'
 import PageSEO from '../../components/seo/PageSEO'
 import { Button } from '../../components/ui/button'
 import { Badge } from '../../components/ui/badge'
-import { Input, Label, Select, Textarea } from '../../components/ui/input'
+import { Input, Label, Textarea } from '../../components/ui/input'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '../../components/ui/select'
+import { DatePicker } from '../../components/ui/date-picker'
+import { TimePicker } from '../../components/ui/time-picker'
 import {
   EASE_LUXURY,
   RevealSection,
@@ -21,7 +30,7 @@ import {
 const creneaux = genererCreneaux()
 
 export default function Reservation() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const location = useLocation()
   const navigate = useNavigate()
   const prefill = location.state?.prefill || {}
@@ -47,6 +56,10 @@ export default function Reservation() {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
+    if (!form.date || !form.heure) {
+      setErreur('Veuillez sélectionner une date et un horaire.')
+      return
+    }
     setEtape('chargement')
     setErreur('')
 
@@ -130,7 +143,7 @@ export default function Reservation() {
         </motion.div>
       </section>
 
-      {/* ── Formulaire dans carte flottante arrondie ── */}
+      {/* ── Formulaire dans carte flottante arrondie — 100 % composants Shadcn ── */}
       <section className="px-4 md:px-8 pb-20">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
@@ -138,7 +151,7 @@ export default function Reservation() {
           transition={{ duration: 0.85, delay: 0.2, ease: EASE_LUXURY }}
           className="max-w-4xl mx-auto rounded-[28px] md:rounded-[34px] bg-white border border-black/[0.07] shadow-editorial p-6 sm:p-10 md:p-14"
         >
-          {/* En-tête + badges rassurants */}
+          {/* En-tête + badge service */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-8 mb-8 border-b border-black/[0.06]">
             <div className="flex items-center gap-3">
               <StarburstIcon className="w-5 h-5 text-[#c3af9a]" />
@@ -158,84 +171,55 @@ export default function Reservation() {
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-8">
-            {/* Sélection rapide créneau + date + couverts */}
-            <div className="rounded-[24px] bg-[#ecece9]/70 p-5 sm:p-6 space-y-6">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            {/* Bloc Date, Horaire & Couverts — Shadcn DatePicker, TimePicker & Select */}
+            <div className="rounded-[24px] bg-[#ecece9]/70 p-5 sm:p-6">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
                 <div>
-                  <Label className="flex items-center gap-1.5">
-                    <Calendar className="w-3.5 h-3.5 text-[#845325]" />
-                    {t('reservation.date')}
-                  </Label>
-                  <Input
-                    type="date"
-                    name="date"
+                  <Label>{t('reservation.date')}</Label>
+                  <DatePicker
                     value={form.date}
-                    onChange={handleChange}
-                    required
-                    min={aujourdhui}
+                    onChange={(val) => setForm((prev) => ({ ...prev, date: val }))}
+                    minDate={aujourdhui}
+                    lang={i18n.language}
+                    placeholder="Sélectionner une date"
                     className="bg-white"
                   />
                 </div>
 
                 <div>
-                  <Label className="flex items-center gap-1.5">
-                    <Users className="w-3.5 h-3.5 text-[#845325]" />
-                    {t('reservation.nb_personnes')}
-                  </Label>
-                  <Select
-                    name="nb_personnes"
-                    value={form.nb_personnes}
-                    onChange={handleChange}
-                    required
+                  <Label>{t('reservation.heure')}</Label>
+                  <TimePicker
+                    value={form.heure}
+                    onChange={(val) => setForm((prev) => ({ ...prev, heure: val }))}
+                    slots={creneaux}
+                    placeholder={t('reservation.heure_placeholder')}
                     className="bg-white"
+                  />
+                </div>
+
+                <div>
+                  <Label>{t('reservation.nb_personnes')}</Label>
+                  <Select
+                    value={String(form.nb_personnes)}
+                    onValueChange={(val) =>
+                      setForm((prev) => ({ ...prev, nb_personnes: Number(val) }))
+                    }
                   >
-                    {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => (
-                      <option key={n} value={n}>
-                        {n} {n > 1 ? t('reservation.personnes') : t('reservation.personne')}
-                      </option>
-                    ))}
+                    <SelectTrigger className="bg-white">
+                      <span className="flex items-center gap-2.5 truncate">
+                        <Users className="h-4 w-4 shrink-0 text-[#845325]" />
+                        <SelectValue />
+                      </span>
+                    </SelectTrigger>
+                    <SelectContent>
+                      {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => (
+                        <SelectItem key={n} value={String(n)}>
+                          {n} {n > 1 ? t('reservation.personnes') : t('reservation.personne')}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
                   </Select>
                 </div>
-              </div>
-
-              {/* Créneaux horaires cliquables en pilules */}
-              <div>
-                <Label className="flex items-center gap-1.5">
-                  <Clock className="w-3.5 h-3.5 text-[#845325]" />
-                  {t('reservation.heure')}
-                </Label>
-                <div className="flex flex-wrap gap-2">
-                  {creneaux.map((c) => {
-                    const active = form.heure === c
-                    return (
-                      <motion.button
-                        key={c}
-                        type="button"
-                        whileHover={{ y: -1 }}
-                        whileTap={{ scale: 0.96 }}
-                        onClick={() => setForm((prev) => ({ ...prev, heure: c }))}
-                        className={`px-4 py-2 rounded-full text-xs font-medium transition-all cursor-pointer ${
-                          active
-                            ? 'bg-[#141413] text-white shadow-sm'
-                            : 'bg-white text-[#141413]/75 hover:text-[#141413] border border-black/[0.06]'
-                        }`}
-                      >
-                        {c}
-                      </motion.button>
-                    )
-                  })}
-                </div>
-                {/* Champ caché requis pour validation HTML native si aucun créneau choisi */}
-                <input
-                  type="text"
-                  name="heure_required"
-                  value={form.heure}
-                  onChange={() => {}}
-                  required
-                  tabIndex={-1}
-                  aria-hidden="true"
-                  className="sr-only"
-                />
               </div>
             </div>
 

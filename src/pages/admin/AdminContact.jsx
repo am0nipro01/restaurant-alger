@@ -1,27 +1,30 @@
 import { useEffect, useState } from 'react'
+import { Check, Clock, Info, MapPin, Phone, Save, Store } from 'lucide-react'
 import AdminLayout from '../../components/layout/AdminLayout'
 import pb from '../../lib/pocketbase'
-
-const inputClass = 'w-full border-0 border-b border-stone-200 bg-transparent py-3 font-body text-sm text-charcoal placeholder:text-stone-300 focus:outline-none focus:border-primary transition-colors'
-const labelClass = 'block font-label text-[10px] tracking-[0.2em] uppercase text-stone-400 mb-2'
+import { Button } from '../../components/ui/button'
+import { Badge } from '../../components/ui/badge'
+import { Card } from '../../components/ui/card'
+import { Input, Label } from '../../components/ui/input'
+import { Switch } from '../../components/ui/switch'
 
 const JOURS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche']
 const JOURS_LABELS = {
   lundi: 'Lundi', mardi: 'Mardi', mercredi: 'Mercredi',
-  jeudi: 'Jeudi', vendredi: 'Vendredi', samedi: 'Samedi', dimanche: 'Dimanche'
+  jeudi: 'Jeudi', vendredi: 'Vendredi', samedi: 'Samedi', dimanche: 'Dimanche',
 }
 
 const DEFAUT = {
-  nom_restaurant:   '',
-  adresse:          '',
-  ville:            '',
-  telephone:        '',
-  whatsapp:         '',
-  email_contact:    '',
+  nom_restaurant:     '',
+  adresse:            '',
+  ville:              '',
+  telephone:          '',
+  whatsapp:           '',
+  email_contact:      '',
   email_reservations: '',
-  instagram:        '',
-  facebook:         '',
-  google_maps_url:  '',
+  instagram:          '',
+  facebook:           '',
+  google_maps_url:    '',
   horaires: {
     lundi:    { ouvert: true,  midi: '', soir: '19:00 — 23:00' },
     mardi:    { ouvert: true,  midi: '', soir: '19:00 — 23:00' },
@@ -31,27 +34,42 @@ const DEFAUT = {
     samedi:   { ouvert: true,  midi: '', soir: '19:00 — 23:00' },
     dimanche: { ouvert: false, midi: '', soir: '' },
   },
-  dress_code:          '',
-  parking:             '',
-  accessibilite:       '',
-  moyens_paiement:     '',
-  note_fermeture:      '',
+  dress_code:      '',
+  parking:         '',
+  accessibilite:   '',
+  moyens_paiement: '',
+  note_fermeture:  '',
+}
+
+function CardHeading({ icon, title, subtitle }) {
+  const IconComp = icon
+  return (
+    <div className="flex items-start gap-3 pb-5 mb-6 border-b border-black/[0.06]">
+      <div className="w-10 h-10 rounded-full bg-[#ecece9] flex items-center justify-center shrink-0">
+        <IconComp className="w-4 h-4 text-[#845325]" />
+      </div>
+      <div>
+        <h3 className="font-editorial text-2xl text-[#141413] leading-tight">{title}</h3>
+        {subtitle && <p className="text-xs text-[#6e6a65] mt-0.5">{subtitle}</p>}
+      </div>
+    </div>
+  )
 }
 
 export default function AdminContact() {
-  const [form, setForm]           = useState(DEFAUT)
-  const [recordId, setRecordId]   = useState(null)
-  const [loading, setLoading]     = useState(true)
+  const [form, setForm]             = useState(DEFAUT)
+  const [recordId, setRecordId]     = useState(null)
+  const [loading, setLoading]       = useState(true)
   const [sauvegarde, setSauvegarde] = useState(null) // null | 'ok' | 'erreur'
-  const [saving, setSaving]       = useState(false)
+  const [saving, setSaving]         = useState(false)
 
-  // Charger depuis PocketBase (collection site_config, record unique "contact")
   useEffect(() => {
     const charger = async () => {
       setLoading(true)
       try {
         const records = await pb.collection('site_config').getFullList({
           filter: 'cle = "contact"',
+          requestKey: null,
         })
         if (records.length > 0) {
           const rec = records[0]
@@ -59,8 +77,8 @@ export default function AdminContact() {
           const data = typeof rec.valeur === 'string' ? JSON.parse(rec.valeur) : rec.valeur
           setForm({ ...DEFAUT, ...data })
         }
-      } catch (_) {
-        // Collection pas encore créée — on part des valeurs par défaut
+      } catch {
+        // Valeurs par défaut conservées
       }
       setLoading(false)
     }
@@ -97,202 +115,255 @@ export default function AdminContact() {
 
   return (
     <AdminLayout>
-
-      {/* ── Header ── */}
-      <header className="flex justify-between items-end mb-12 max-w-4xl mx-auto">
+      {/* ── Header sombre arrondi ── */}
+      <div className="rounded-[28px] bg-[#141210] text-white px-7 sm:px-10 py-8 mb-7 flex flex-col sm:flex-row sm:items-center justify-between gap-6 shadow-editorial">
         <div>
-          <h2 className="font-headline text-4xl text-charcoal tracking-tight">Informations du Restaurant</h2>
-          <p className="font-body text-stone-500 mt-2 text-sm">
-            Ces informations apparaissent sur la page Contact du site public.
+          <Badge variant="darkGlass" className="mb-3">
+            <MapPin className="w-3 h-3 text-[#c3af9a]" />
+            Page publique Contact &amp; SEO
+          </Badge>
+          <h2 className="font-editorial text-4xl sm:text-5xl font-light leading-tight">
+            Informations <em className="italic text-[#c3af9a]">du Restaurant</em>
+          </h2>
+          <p className="text-sm text-white/60 mt-1.5 font-light">
+            Coordonnées, horaires d'ouverture, réseaux sociaux et informations pratiques.
           </p>
         </div>
-        <div className="flex items-center gap-6">
+
+        <div className="flex items-center gap-3">
           {sauvegarde === 'ok' && (
-            <span className="text-xs tracking-wider uppercase text-green-600">✓ Enregistré</span>
+            <Badge variant="darkGlass" className="text-emerald-300 border-emerald-400/30">
+              <Check className="w-3.5 h-3.5" />
+              Enregistré
+            </Badge>
           )}
           {sauvegarde === 'erreur' && (
-            <span className="text-xs tracking-wider uppercase text-red-500">Erreur — voir console</span>
+            <Badge variant="darkGlass" className="text-red-300 border-red-400/30">
+              Erreur
+            </Badge>
           )}
-          <button
-            onClick={sauvegarder}
-            disabled={saving}
-            className="bg-primary text-white px-10 py-4 font-label text-[11px] tracking-[0.2em] uppercase hover:bg-primary-container transition-colors duration-300 disabled:opacity-50"
-          >
+          <Button type="button" variant="light" size="lg" onClick={sauvegarder} disabled={saving}>
+            <Save className="w-4 h-4" />
             {saving ? 'Enregistrement…' : 'Enregistrer'}
-          </button>
+          </Button>
         </div>
-      </header>
+      </div>
 
       {loading ? (
-        <div className="text-stone-400 text-sm tracking-widest uppercase text-center py-24">Chargement…</div>
+        <Card className="p-16 text-center text-xs uppercase tracking-[0.2em] text-[#6e6a65]">
+          Chargement des informations…
+        </Card>
       ) : (
-        <div className="space-y-12 max-w-4xl mx-auto">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* Colonne gauche */}
+          <div className="lg:col-span-6 space-y-6">
+            <Card className="p-6 sm:p-8">
+              <CardHeading icon={Store} title="Identité & Adresse" subtitle="Affichées sur la page Contact et les balises SEO" />
+              <div className="space-y-5">
+                <div>
+                  <Label>Nom du restaurant *</Label>
+                  <Input
+                    placeholder="Ex : Algiers Gastronomy"
+                    value={form.nom_restaurant}
+                    onChange={(e) => setField('nom_restaurant', e.target.value)}
+                  />
+                </div>
+                <div>
+                  <Label>Rue &amp; Numéro</Label>
+                  <Input
+                    placeholder="Ex : 12 Rue des Oliviers"
+                    value={form.adresse}
+                    onChange={(e) => setField('adresse', e.target.value)}
+                  />
+                </div>
+                <div>
+                  <Label>Ville &amp; Wilaya</Label>
+                  <Input
+                    placeholder="Ex : Alger, Algérie"
+                    value={form.ville}
+                    onChange={(e) => setField('ville', e.target.value)}
+                  />
+                </div>
+                <div>
+                  <Label>Lien Google Maps</Label>
+                  <Input
+                    type="url"
+                    placeholder="https://maps.google.com/..."
+                    value={form.google_maps_url}
+                    onChange={(e) => setField('google_maps_url', e.target.value)}
+                  />
+                </div>
+              </div>
+            </Card>
 
-          {/* ── Section 1 : Identité ── */}
-          <section className="bg-white p-10">
-            <h3 className="font-headline text-xl mb-8 pb-4 border-b border-stone-100">Identité</h3>
-            <div className="space-y-8">
-              <div>
-                <label className={labelClass}>Nom du restaurant *</label>
-                <input type="text" className={inputClass} placeholder="Ex : Algiers Gastronomy"
-                  value={form.nom_restaurant} onChange={(e) => setField('nom_restaurant', e.target.value)} />
+            <Card className="p-6 sm:p-8">
+              <CardHeading icon={Phone} title="Contacts & Réseaux" subtitle="Canaux visibles par vos clients" />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div>
+                  <Label>Téléphone</Label>
+                  <Input
+                    type="tel"
+                    placeholder="+213 23 45 67 89"
+                    value={form.telephone}
+                    onChange={(e) => setField('telephone', e.target.value)}
+                  />
+                </div>
+                <div>
+                  <Label>WhatsApp</Label>
+                  <Input
+                    type="tel"
+                    placeholder="+213 67 89 01 23"
+                    value={form.whatsapp}
+                    onChange={(e) => setField('whatsapp', e.target.value)}
+                  />
+                </div>
+                <div>
+                  <Label>Email public</Label>
+                  <Input
+                    type="email"
+                    placeholder="contact@..."
+                    value={form.email_contact}
+                    onChange={(e) => setField('email_contact', e.target.value)}
+                  />
+                </div>
+                <div>
+                  <Label>Email réservations</Label>
+                  <Input
+                    type="email"
+                    placeholder="reservations@..."
+                    value={form.email_reservations}
+                    onChange={(e) => setField('email_reservations', e.target.value)}
+                  />
+                </div>
+                <div>
+                  <Label>Instagram</Label>
+                  <Input
+                    placeholder="https://instagram.com/..."
+                    value={form.instagram}
+                    onChange={(e) => setField('instagram', e.target.value)}
+                  />
+                </div>
+                <div>
+                  <Label>Facebook</Label>
+                  <Input
+                    placeholder="https://facebook.com/..."
+                    value={form.facebook}
+                    onChange={(e) => setField('facebook', e.target.value)}
+                  />
+                </div>
               </div>
-            </div>
-          </section>
-
-          {/* ── Section 2 : Adresse ── */}
-          <section className="bg-white p-10">
-            <h3 className="font-headline text-xl mb-8 pb-4 border-b border-stone-100">Adresse</h3>
-            <div className="space-y-8">
-              <div>
-                <label className={labelClass}>Rue & Numéro</label>
-                <input type="text" className={inputClass} placeholder="Ex : 12 Rue des Oliviers"
-                  value={form.adresse} onChange={(e) => setField('adresse', e.target.value)} />
-              </div>
-              <div>
-                <label className={labelClass}>Ville & Wilaya</label>
-                <input type="text" className={inputClass} placeholder="Ex : Alger, Algérie"
-                  value={form.ville} onChange={(e) => setField('ville', e.target.value)} />
-              </div>
-              <div>
-                <label className={labelClass}>Lien Google Maps</label>
-                <input type="url" className={inputClass} placeholder="https://maps.google.com/..."
-                  value={form.google_maps_url} onChange={(e) => setField('google_maps_url', e.target.value)} />
-              </div>
-            </div>
-          </section>
-
-          {/* ── Section 3 : Contacts ── */}
-          <section className="bg-white p-10">
-            <h3 className="font-headline text-xl mb-8 pb-4 border-b border-stone-100">Contacts</h3>
-            <div className="grid grid-cols-2 gap-8">
-              <div>
-                <label className={labelClass}>Téléphone</label>
-                <input type="tel" className={inputClass} placeholder="Ex : +213 23 45 67 89"
-                  value={form.telephone} onChange={(e) => setField('telephone', e.target.value)} />
-              </div>
-              <div>
-                <label className={labelClass}>WhatsApp</label>
-                <input type="tel" className={inputClass} placeholder="Ex : +213 67 89 01 23"
-                  value={form.whatsapp} onChange={(e) => setField('whatsapp', e.target.value)} />
-              </div>
-              <div>
-                <label className={labelClass}>Email public (affiché sur le site)</label>
-                <input type="email" className={inputClass} placeholder="contact@..."
-                  value={form.email_contact} onChange={(e) => setField('email_contact', e.target.value)} />
-              </div>
-              <div>
-                <label className={labelClass}>Email notifications réservations</label>
-                <input type="email" className={inputClass} placeholder="reservations@..."
-                  value={form.email_reservations} onChange={(e) => setField('email_reservations', e.target.value)} />
-              </div>
-              <div>
-                <label className={labelClass}>Instagram</label>
-                <input type="text" className={inputClass} placeholder="https://instagram.com/..."
-                  value={form.instagram} onChange={(e) => setField('instagram', e.target.value)} />
-              </div>
-              <div>
-                <label className={labelClass}>Facebook</label>
-                <input type="text" className={inputClass} placeholder="https://facebook.com/..."
-                  value={form.facebook} onChange={(e) => setField('facebook', e.target.value)} />
-              </div>
-            </div>
-          </section>
-
-          {/* ── Section 4 : Horaires ── */}
-          <section className="bg-white p-10">
-            <h3 className="font-headline text-xl mb-8 pb-4 border-b border-stone-100">Horaires d'Ouverture</h3>
-            <div className="space-y-4">
-              {JOURS.map((jour) => {
-                const h = form.horaires[jour]
-                return (
-                  <div key={jour} className="grid grid-cols-12 gap-4 items-center py-3 border-b border-stone-50">
-                    {/* Jour + toggle */}
-                    <div className="col-span-3 flex items-center gap-3">
-                      <button
-                        type="button"
-                        onClick={() => setHoraire(jour, 'ouvert', !h.ouvert)}
-                        className="relative flex-shrink-0"
-                      >
-                        <div className={`w-8 h-4 rounded-full transition-colors ${h.ouvert ? 'bg-primary' : 'bg-stone-200'}`}>
-                          <div className={`absolute top-[2px] left-[2px] w-3 h-3 bg-white rounded-full transition-transform ${h.ouvert ? 'translate-x-4' : ''}`} />
-                        </div>
-                      </button>
-                      <span className={`font-label text-xs tracking-wider uppercase ${h.ouvert ? 'text-charcoal font-bold' : 'text-stone-300'}`}>
-                        {JOURS_LABELS[jour]}
-                      </span>
-                    </div>
-
-                    {h.ouvert ? (
-                      <>
-                        <div className="col-span-4">
-                          <label className="font-label text-[9px] tracking-widest uppercase text-stone-300 block mb-1">Midi (optionnel)</label>
-                          <input type="text" className={inputClass + ' text-xs'} placeholder="12:00 — 14:30"
-                            value={h.midi} onChange={(e) => setHoraire(jour, 'midi', e.target.value)} />
-                        </div>
-                        <div className="col-span-5">
-                          <label className="font-label text-[9px] tracking-widest uppercase text-stone-300 block mb-1">Soir</label>
-                          <input type="text" className={inputClass + ' text-xs'} placeholder="19:00 — 23:00"
-                            value={h.soir} onChange={(e) => setHoraire(jour, 'soir', e.target.value)} />
-                        </div>
-                      </>
-                    ) : (
-                      <div className="col-span-9 font-label text-xs text-stone-300 uppercase tracking-widest">
-                        Fermé
-                      </div>
-                    )}
-                  </div>
-                )
-              })}
-            </div>
-            <div className="mt-6">
-              <label className={labelClass}>Note sur les fermetures exceptionnelles</label>
-              <input type="text" className={inputClass} placeholder="Ex : Fermé pendant le Ramadan, ouvert les jours fériés"
-                value={form.note_fermeture} onChange={(e) => setField('note_fermeture', e.target.value)} />
-            </div>
-          </section>
-
-          {/* ── Section 5 : Infos pratiques ── */}
-          <section className="bg-white p-10">
-            <h3 className="font-headline text-xl mb-8 pb-4 border-b border-stone-100">Informations Pratiques</h3>
-            <div className="space-y-8">
-              <div>
-                <label className={labelClass}>Dress code</label>
-                <input type="text" className={inputClass} placeholder="Ex : Tenue de ville exigée"
-                  value={form.dress_code} onChange={(e) => setField('dress_code', e.target.value)} />
-              </div>
-              <div>
-                <label className={labelClass}>Parking</label>
-                <input type="text" className={inputClass} placeholder="Ex : Parking public à 200m, parking privé sur réservation"
-                  value={form.parking} onChange={(e) => setField('parking', e.target.value)} />
-              </div>
-              <div>
-                <label className={labelClass}>Accessibilité PMR</label>
-                <input type="text" className={inputClass} placeholder="Ex : Établissement entièrement accessible"
-                  value={form.accessibilite} onChange={(e) => setField('accessibilite', e.target.value)} />
-              </div>
-              <div>
-                <label className={labelClass}>Moyens de paiement acceptés</label>
-                <input type="text" className={inputClass} placeholder="Ex : Espèces, CIB, Dahabia"
-                  value={form.moyens_paiement} onChange={(e) => setField('moyens_paiement', e.target.value)} />
-              </div>
-            </div>
-          </section>
-
-          {/* Bouton bas de page */}
-          <div className="flex justify-end pb-12 max-w-4xl mx-auto">
-            <button
-              onClick={sauvegarder}
-              disabled={saving}
-              className="bg-charcoal text-white px-14 py-4 font-label text-[11px] tracking-[0.2em] uppercase hover:bg-stone-800 transition-colors duration-300 disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
-            >
-              {saving ? 'Enregistrement…' : 'Publier les informations'}
-            </button>
+            </Card>
           </div>
 
+          {/* Colonne droite */}
+          <div className="lg:col-span-6 space-y-6">
+            <Card className="p-6 sm:p-8">
+              <CardHeading icon={Clock} title="Horaires d'Ouverture" subtitle="Activez ou fermez chaque jour de service" />
+              <div className="space-y-3">
+                {JOURS.map((jour) => {
+                  const h = form.horaires[jour]
+                  return (
+                    <div
+                      key={jour}
+                      className="grid grid-cols-12 gap-3 items-center rounded-2xl bg-[#faf9f7] px-4 py-3 border border-black/[0.04]"
+                    >
+                      <div className="col-span-4 flex items-center gap-2.5">
+                        <Switch
+                          checked={Boolean(h.ouvert)}
+                          onCheckedChange={(checked) => setHoraire(jour, 'ouvert', checked)}
+                          aria-label={`Ouverture ${JOURS_LABELS[jour]}`}
+                        />
+                        <span className={`text-xs font-semibold ${h.ouvert ? 'text-[#141413]' : 'text-[#6e6a65]/50'}`}>
+                          {JOURS_LABELS[jour]}
+                        </span>
+                      </div>
+
+                      {h.ouvert ? (
+                        <>
+                          <div className="col-span-4">
+                            <Input
+                              className="h-9 rounded-xl bg-white text-xs px-3"
+                              placeholder="Midi (opt.)"
+                              value={h.midi}
+                              onChange={(e) => setHoraire(jour, 'midi', e.target.value)}
+                            />
+                          </div>
+                          <div className="col-span-4">
+                            <Input
+                              className="h-9 rounded-xl bg-white text-xs px-3"
+                              placeholder="19:00 — 23:00"
+                              value={h.soir}
+                              onChange={(e) => setHoraire(jour, 'soir', e.target.value)}
+                            />
+                          </div>
+                        </>
+                      ) : (
+                        <div className="col-span-8 text-right">
+                          <Badge variant="linen">Fermé</Badge>
+                        </div>
+                      )}
+                    </div>
+                  )
+                })}
+              </div>
+
+              <div className="mt-5">
+                <Label>Note sur les fermetures exceptionnelles</Label>
+                <Input
+                  placeholder="Ex : Fermé pendant le Ramadan, ouvert les jours fériés"
+                  value={form.note_fermeture}
+                  onChange={(e) => setField('note_fermeture', e.target.value)}
+                />
+              </div>
+            </Card>
+
+            <Card className="p-6 sm:p-8">
+              <CardHeading icon={Info} title="Informations Pratiques" subtitle="Détails utiles avant l'arrivée de vos convives" />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div>
+                  <Label>Dress code</Label>
+                  <Input
+                    placeholder="Tenue de ville exigée"
+                    value={form.dress_code}
+                    onChange={(e) => setField('dress_code', e.target.value)}
+                  />
+                </div>
+                <div>
+                  <Label>Parking</Label>
+                  <Input
+                    placeholder="Parking privé sur réservation"
+                    value={form.parking}
+                    onChange={(e) => setField('parking', e.target.value)}
+                  />
+                </div>
+                <div>
+                  <Label>Accessibilité PMR</Label>
+                  <Input
+                    placeholder="Établissement accessible"
+                    value={form.accessibilite}
+                    onChange={(e) => setField('accessibilite', e.target.value)}
+                  />
+                </div>
+                <div>
+                  <Label>Moyens de paiement</Label>
+                  <Input
+                    placeholder="Espèces, CIB, Dahabia"
+                    value={form.moyens_paiement}
+                    onChange={(e) => setField('moyens_paiement', e.target.value)}
+                  />
+                </div>
+              </div>
+
+              <div className="pt-6 flex justify-end">
+                <Button type="button" size="lg" onClick={sauvegarder} disabled={saving}>
+                  <Save className="w-4 h-4" />
+                  {saving ? 'Enregistrement…' : 'Publier les informations'}
+                </Button>
+              </div>
+            </Card>
+          </div>
         </div>
       )}
-
     </AdminLayout>
   )
 }

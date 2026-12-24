@@ -1,54 +1,63 @@
 import { useEffect, useState } from 'react'
+import { motion } from 'motion/react'
+import {
+  Check,
+  Image as ImageIcon,
+  Pencil,
+  Plus,
+  Trash2,
+  Upload,
+  UtensilsCrossed,
+} from 'lucide-react'
 import AdminLayout from '../../components/layout/AdminLayout'
 import pb from '../../lib/pocketbase'
-
-// ── Icônes SVG
-const IconPlus = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square">
-    <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
-  </svg>
-)
-const IconEdit = () => (
-  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square">
-    <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>
-  </svg>
-)
-const IconDelete = () => (
-  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square">
-    <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/>
-  </svg>
-)
-
-const inputClass = 'border-0 border-b border-stone-300 bg-transparent py-2 px-0 font-body text-sm text-charcoal placeholder:text-stone-300 focus:outline-none focus:border-b-primary w-full transition-colors'
-const labelClass = 'font-label text-[10px] tracking-[0.2em] uppercase font-bold text-stone-400 block mb-2'
+import { Button } from '../../components/ui/button'
+import { Badge } from '../../components/ui/badge'
+import { Card } from '../../components/ui/card'
+import { Input, Label, Textarea } from '../../components/ui/input'
+import { Switch } from '../../components/ui/switch'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '../../components/ui/select'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '../../components/ui/dialog'
+import { EASE_LUXURY } from '../../components/motion/MotionPrimitives'
 
 const platVide = { nom: '', description: '', prix: '', categorie: '', disponible: true }
 
 export default function MenuAdmin() {
-  const [categories, setCategories] = useState([])
-  const [items, setItems]           = useState([])
-  const [loading, setLoading]       = useState(true)
+  const [categories, setCategories]           = useState([])
+  const [items, setItems]                     = useState([])
+  const [loading, setLoading]                 = useState(true)
   const [erreurConnexion, setErreurConnexion] = useState(false)
-  const [catActive, setCatActive]   = useState(null)   // id catégorie sélectionnée
+  const [catActive, setCatActive]             = useState(null)
 
-  // Formulaires
   const [nouvelleCategorie, setNouvelleCategorie] = useState('')
-  const [showAddCat, setShowAddCat] = useState(false)
-  const [erreurCat, setErreurCat]   = useState('')
-  const [erreurPlat, setErreurPlat] = useState('')
-  const [platForm, setPlatForm]     = useState(platVide)
-  const [platModal, setPlatModal]   = useState(null)   // null | 'add' | 'edit'
-  const [editId, setEditId]         = useState(null)
-  const [fichierPhoto, setFichierPhoto] = useState(null)   // File object
-  const [previewPhoto, setPreviewPhoto] = useState(null)   // URL locale pour preview
+  const [showAddCat, setShowAddCat]               = useState(false)
+  const [erreurCat, setErreurCat]                 = useState('')
+  const [erreurPlat, setErreurPlat]               = useState('')
+  const [platForm, setPlatForm]                   = useState(platVide)
+  const [platModal, setPlatModal]                 = useState(null) // null | 'add' | 'edit'
+  const [editId, setEditId]                       = useState(null)
+  const [fichierPhoto, setFichierPhoto]           = useState(null)
+  const [previewPhoto, setPreviewPhoto]           = useState(null)
 
   const charger = async () => {
     setLoading(true)
     setErreurConnexion(false)
     try {
       const [cats, plats] = await Promise.all([
-        pb.collection('menu_categories').getFullList({ sort: 'ordre' }),
-        pb.collection('menu_items').getFullList({ sort: 'ordre' }),
+        pb.collection('menu_categories').getFullList({ sort: 'ordre', requestKey: null }),
+        pb.collection('menu_items').getFullList({ sort: 'ordre', requestKey: null }),
       ])
       setCategories(cats)
       setItems(plats)
@@ -60,16 +69,20 @@ export default function MenuAdmin() {
     setLoading(false)
   }
 
-  useEffect(() => { charger() }, [])
+  useEffect(() => { charger() }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // ── Catégories
   const ajouterCategorie = async (e) => {
     e.preventDefault()
     if (!nouvelleCategorie.trim()) return
     setErreurCat('')
     try {
-      await pb.collection('menu_categories').create({ nom: nouvelleCategorie.trim(), ordre: categories.length + 1 })
-      setNouvelleCategorie(''); setShowAddCat(false); charger()
+      await pb.collection('menu_categories').create({
+        nom: nouvelleCategorie.trim(),
+        ordre: categories.length + 1,
+      })
+      setNouvelleCategorie('')
+      setShowAddCat(false)
+      charger()
     } catch (err) {
       console.error(err)
       setErreurCat(err?.message || 'Erreur lors de la création')
@@ -78,21 +91,39 @@ export default function MenuAdmin() {
 
   const supprimerCategorie = async (id) => {
     if (!confirm('Supprimer cette catégorie ?')) return
-    try { await pb.collection('menu_categories').delete(id); charger() }
-    catch (err) { console.error(err) }
+    try {
+      await pb.collection('menu_categories').delete(id)
+      if (catActive === id) setCatActive(null)
+      charger()
+    } catch (err) {
+      console.error(err)
+    }
   }
 
-  // ── Plats
+  const getPhotoUrl = (item) =>
+    item.photo ? `${pb.baseURL}/api/files/${item.collectionId}/${item.id}/${item.photo}` : null
+
   const ouvrirAjout = () => {
-    setPlatForm({ ...platVide, categorie: catActive || '' })
-    setEditId(null); setFichierPhoto(null); setPreviewPhoto(null); setPlatModal('add')
+    setPlatForm({ ...platVide, categorie: catActive || categories[0]?.id || '' })
+    setEditId(null)
+    setFichierPhoto(null)
+    setPreviewPhoto(null)
+    setErreurPlat('')
+    setPlatModal('add')
   }
 
   const ouvrirEdit = (plat) => {
-    setPlatForm({ nom: plat.nom, description: plat.description || '', prix: plat.prix, categorie: plat.categorie, disponible: plat.disponible })
+    setPlatForm({
+      nom: plat.nom,
+      description: plat.description || '',
+      prix: plat.prix,
+      categorie: plat.categorie,
+      disponible: plat.disponible,
+    })
     setEditId(plat.id)
     setFichierPhoto(null)
     setPreviewPhoto(plat.photo ? getPhotoUrl(plat) : null)
+    setErreurPlat('')
     setPlatModal('edit')
   }
 
@@ -105,6 +136,10 @@ export default function MenuAdmin() {
 
   const soumettreFormPlat = async (e) => {
     e.preventDefault()
+    if (!platForm.categorie) {
+      setErreurPlat('Veuillez sélectionner une catégorie.')
+      return
+    }
     setErreurPlat('')
     try {
       const fd = new FormData()
@@ -121,331 +156,376 @@ export default function MenuAdmin() {
       } else {
         await pb.collection('menu_items').update(editId, fd)
       }
-      setPlatModal(null); charger()
+      setPlatModal(null)
+      charger()
     } catch (err) {
       console.error(err)
-      setErreurPlat(err?.message || 'Erreur lors de l\'enregistrement')
+      setErreurPlat(err?.message || "Erreur lors de l'enregistrement")
     }
   }
 
   const supprimerPlat = async (id) => {
     if (!confirm('Supprimer ce plat ?')) return
-    try { await pb.collection('menu_items').delete(id); charger() }
-    catch (err) { console.error(err) }
+    try {
+      await pb.collection('menu_items').delete(id)
+      charger()
+    } catch (err) {
+      console.error(err)
+    }
   }
 
   const toggleDisponible = async (id, actuel) => {
     try {
       await pb.collection('menu_items').update(id, { disponible: !actuel })
-      setItems((prev) => prev.map((i) => i.id === id ? { ...i, disponible: !actuel } : i))
-    } catch (err) { console.error(err) }
+      setItems((prev) => prev.map((i) => (i.id === id ? { ...i, disponible: !actuel } : i)))
+    } catch (err) {
+      console.error(err)
+    }
   }
 
-  const getPhotoUrl = (item) =>
-    item.photo ? `${pb.baseUrl}/api/files/${item.collectionId}/${item.id}/${item.photo}` : null
-
-  // ── Données catégorie active
   const cat = categories.find((c) => c.id === catActive)
   const platsCat = items.filter((i) => i.categorie === catActive)
   const actifsCount = platsCat.filter((i) => i.disponible).length
 
   return (
     <AdminLayout>
-
-      {/* ── Header ── */}
-      <header className="flex justify-between items-end mb-12">
+      {/* ── Header sombre arrondi ── */}
+      <div className="rounded-[28px] bg-[#141210] text-white px-7 sm:px-10 py-8 mb-7 flex flex-col sm:flex-row sm:items-center justify-between gap-6 shadow-editorial">
         <div>
-          <h2 className="font-headline text-4xl text-charcoal tracking-tighter mb-2">Carte &amp; Menu</h2>
-          <nav className="flex gap-3 text-[10px] font-label tracking-[0.2em] text-stone-400 uppercase">
-            <span>Administration</span>
-            <span>/</span>
-            <span className="text-primary font-bold">Gestion du Menu</span>
-          </nav>
+          <Badge variant="darkGlass" className="mb-3">
+            <UtensilsCrossed className="w-3 h-3 text-[#c3af9a]" />
+            {categories.length} catégories · {items.length} créations
+          </Badge>
+          <h2 className="font-editorial text-4xl sm:text-5xl font-light leading-tight">
+            Carte &amp; <em className="italic text-[#c3af9a]">Menu</em>
+          </h2>
+          <p className="text-sm text-white/60 mt-1.5 font-light">
+            Gérez vos sections, tarifs, descriptions et disponibilités en temps réel.
+          </p>
         </div>
-        <button
-          onClick={ouvrirAjout}
-          className="bg-primary text-white px-10 py-4 font-label text-[11px] tracking-[0.2em] uppercase hover:bg-primary-container transition-colors duration-300 flex items-center gap-3"
-        >
-          <IconPlus /> Ajouter un plat
-        </button>
-      </header>
+
+        <Button type="button" variant="light" size="lg" onClick={ouvrirAjout}>
+          <Plus className="w-4 h-4" />
+          Ajouter un plat
+        </Button>
+      </div>
 
       {erreurConnexion && categories.length === 0 && (
-        <div className="bg-red-50 border border-red-200 text-red-700 text-sm px-6 py-4 mb-8 font-body">
-          ⚠ Impossible de joindre PocketBase. Lance le serveur : <code className="font-mono bg-red-100 px-2 py-0.5">cd backend &amp;&amp; .\pocketbase.exe serve</code>
+        <div className="rounded-2xl bg-red-50 border border-red-200 text-red-700 text-sm px-6 py-4 mb-6">
+          Impossible de joindre le serveur PocketBase pour charger le menu.
         </div>
       )}
 
       {loading ? (
-        <div className="text-stone-400 text-sm tracking-widest uppercase text-center py-24">Chargement…</div>
+        <Card className="p-16 text-center text-xs uppercase tracking-[0.2em] text-[#6e6a65]">
+          Chargement de la carte…
+        </Card>
       ) : (
-        <div className="grid grid-cols-12 gap-0">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-          {/* ── Panneau gauche : catégories ── */}
-          <section className="col-span-3 bg-white p-8 border-r border-stone-100 min-h-[600px]">
-            <div className="flex justify-between items-center mb-8">
-              <h3 className="font-label text-xs font-extrabold tracking-[0.2em] text-charcoal uppercase">Catégories</h3>
-              <button onClick={() => setShowAddCat(!showAddCat)} className="text-primary hover:text-primary-container transition-colors">
-                <IconPlus />
-              </button>
+          {/* ── Panneau gauche : Catégories ── */}
+          <div className="lg:col-span-4 rounded-[24px] bg-[#ecece9]/75 p-6 space-y-5">
+            <div className="flex items-center justify-between">
+              <h3 className="font-editorial text-2xl text-[#141413]">Catégories</h3>
+              <Button
+                type="button"
+                variant="outline"
+                size="iconSm"
+                onClick={() => setShowAddCat((v) => !v)}
+                aria-label="Ajouter une catégorie"
+              >
+                <Plus className="w-4 h-4" />
+              </Button>
             </div>
 
-            {/* Formulaire ajout catégorie */}
             {showAddCat && (
-              <form onSubmit={ajouterCategorie} className="mb-4 flex gap-2">
-                <input
+              <form onSubmit={ajouterCategorie} className="flex items-center gap-2">
+                <Input
                   autoFocus
-                  type="text"
                   value={nouvelleCategorie}
                   onChange={(e) => setNouvelleCategorie(e.target.value)}
-                  placeholder="Nouvelle catégorie"
-                  className={inputClass + ' text-xs'}
+                  placeholder="Nom de la catégorie"
+                  className="h-10 bg-white text-xs"
                 />
-                <button type="submit" className="text-primary text-xs font-bold uppercase tracking-wider flex-shrink-0">OK</button>
+                <Button type="submit" size="sm" className="h-10 px-4">
+                  <Check className="w-3.5 h-3.5" />
+                </Button>
               </form>
             )}
 
-            {erreurCat && (
-              <p className="text-red-500 text-xs mb-3 px-1">{erreurCat}</p>
-            )}
+            {erreurCat && <p className="text-red-600 text-xs">{erreurCat}</p>}
 
-            <ul className="space-y-1">
-              {categories.map((c) => (
-                <li
-                  key={c.id}
-                  className={`group flex items-center justify-between p-4 cursor-pointer transition-colors ${
-                    c.id === catActive
-                      ? 'bg-[#f4f4f0] text-primary'
-                      : 'text-stone-400 hover:bg-[#f4f4f0] hover:text-charcoal'
-                  }`}
-                  onClick={() => setCatActive(c.id)}
-                >
-                  <span className={`font-label text-xs tracking-wider uppercase ${c.id === catActive ? 'font-bold' : ''}`}>
-                    {c.nom}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={(e) => { e.stopPropagation(); supprimerCategorie(c.id) }}
-                    className="opacity-0 group-hover:opacity-100 transition-opacity text-stone-300 hover:text-red-500"
+            <div className="space-y-2">
+              {categories.map((c) => {
+                const active = c.id === catActive
+                const count = items.filter((i) => i.categorie === c.id).length
+                return (
+                  <div
+                    key={c.id}
+                    onClick={() => setCatActive(c.id)}
+                    className={`group flex items-center justify-between rounded-2xl px-4 py-3.5 cursor-pointer transition-all duration-200 ${
+                      active
+                        ? 'bg-[#141413] text-white shadow-sm'
+                        : 'bg-white text-[#141413] hover:bg-white/80 border border-black/[0.04]'
+                    }`}
                   >
-                    <IconDelete />
-                  </button>
-                </li>
-              ))}
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold truncate">{c.nom}</p>
+                      <p className={`text-[11px] mt-0.5 ${active ? 'text-white/60' : 'text-[#6e6a65]'}`}>
+                        {count} plat{count > 1 ? 's' : ''}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={(e) => { e.stopPropagation(); supprimerCategorie(c.id) }}
+                      className={`p-1.5 rounded-full transition-all cursor-pointer ${
+                        active
+                          ? 'text-white/50 hover:text-red-300 hover:bg-white/10'
+                          : 'opacity-0 group-hover:opacity-100 text-[#6e6a65] hover:text-red-600 hover:bg-red-50'
+                      }`}
+                      title="Supprimer la catégorie"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                )
+              })}
               {categories.length === 0 && (
-                <p className="text-stone-300 text-xs italic p-4">Aucune catégorie</p>
+                <p className="text-xs text-[#6e6a65] italic text-center py-6">Aucune catégorie</p>
               )}
-            </ul>
-          </section>
+            </div>
+          </div>
 
-          {/* ── Panneau droit : plats ── */}
-          <section className="col-span-9 bg-[#faf9f5] p-12 min-h-[600px]">
+          {/* ── Panneau droit : Plats ── */}
+          <Card className="lg:col-span-8 p-6 sm:p-8 min-h-[540px]">
             {cat ? (
               <>
-                {/* En-tête catégorie */}
-                <div className="mb-12 flex justify-between items-end">
+                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 mb-6 border-b border-black/[0.06]">
                   <div>
-                    <h4 className="font-headline text-3xl text-charcoal mb-2">{cat.nom}</h4>
+                    <h4 className="font-editorial text-3xl sm:text-4xl text-[#141413]">{cat.nom}</h4>
                     {cat.description && (
-                      <p className="font-body text-sm text-stone-500 italic max-w-md">{cat.description}</p>
+                      <p className="text-xs sm:text-sm text-[#6e6a65] mt-1.5 max-w-lg font-light">
+                        {cat.description}
+                      </p>
                     )}
                   </div>
-                  <div className="flex gap-8">
-                    <div className="text-right">
-                      <p className="font-label text-[9px] tracking-[0.2em] text-stone-400 uppercase">Items actifs</p>
-                      <p className="font-headline text-xl">{actifsCount}</p>
-                    </div>
-                    <div className="text-right">
-                      <p className="font-label text-[9px] tracking-[0.2em] text-stone-400 uppercase">Visibilité</p>
-                      <p className="font-headline text-xl text-primary">Publié</p>
-                    </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <Badge variant="linen">{actifsCount} actifs</Badge>
+                    <Badge variant="taupe">Publié</Badge>
                   </div>
                 </div>
 
-                {/* Liste plats */}
                 {platsCat.length === 0 ? (
-                  <p className="text-stone-300 text-sm italic">Aucun plat dans cette catégorie.</p>
+                  <div className="rounded-2xl bg-[#faf9f7] border border-dashed border-black/10 p-12 text-center space-y-4">
+                    <p className="text-sm text-[#6e6a65]">Aucun plat dans cette catégorie.</p>
+                    <Button type="button" size="sm" onClick={ouvrirAjout}>
+                      <Plus className="w-3.5 h-3.5" />
+                      Ajouter le premier plat
+                    </Button>
+                  </div>
                 ) : (
-                  <div className="space-y-12">
+                  <div className="space-y-4">
                     {platsCat.map((plat) => {
                       const photo = getPhotoUrl(plat)
                       return (
-                        <article
+                        <motion.article
                           key={plat.id}
-                          className={`flex gap-8 items-start group ${!plat.disponible ? 'opacity-60' : ''}`}
+                          layout
+                          transition={{ duration: 0.25, ease: EASE_LUXURY }}
+                          className={`group rounded-2xl bg-[#faf9f7] hover:bg-white border border-black/[0.06] hover:border-black/[0.12] hover:shadow-sm p-5 flex flex-col sm:flex-row gap-5 items-start transition-all ${
+                            !plat.disponible ? 'opacity-60' : ''
+                          }`}
                         >
-                          {/* Image */}
-                          <div className="w-32 h-32 bg-[#e9e8e4] flex-shrink-0 overflow-hidden">
+                          {/* Miniature photo */}
+                          <div className="w-20 h-20 rounded-2xl bg-[#ecece9] flex-shrink-0 overflow-hidden flex items-center justify-center">
                             {photo ? (
                               <img
                                 src={photo}
                                 alt={plat.nom}
-                                className="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-500"
+                                className="w-full h-full object-cover"
                                 onError={(e) => { e.target.style.display = 'none' }}
                               />
                             ) : (
-                              <div className="w-full h-full flex items-center justify-center text-stone-300 text-xs uppercase tracking-widest">
-                                Photo
-                              </div>
+                              <ImageIcon className="w-5 h-5 text-[#6e6a65]/40" />
                             )}
                           </div>
 
-                          {/* Infos */}
-                          <div className="flex-1 min-w-0">
-                            <div className="flex justify-between items-start mb-2">
-                              <h5 className="font-headline text-lg tracking-tight uppercase leading-tight max-w-xl">
+                          {/* Détails */}
+                          <div className="flex-1 min-w-0 w-full">
+                            <div className="flex items-start justify-between gap-4">
+                              <h5 className="font-editorial text-2xl text-[#141413] leading-snug">
                                 {plat.nom}
                               </h5>
-                              <span className="font-headline text-lg text-primary flex-shrink-0 ml-4">
-                                {Number(plat.prix).toLocaleString('fr-DZ')} DZD
+                              <span className="shrink-0 rounded-full bg-white border border-black/[0.07] px-3.5 py-1 text-xs font-semibold text-[#141413]">
+                                {Number(plat.prix).toLocaleString('fr-DZ')} DA
                               </span>
                             </div>
+
                             {plat.description && (
-                              <p className="font-body text-sm text-stone-500 leading-relaxed mb-4 max-w-2xl">
+                              <p className="text-xs sm:text-[13px] text-[#6e6a65] leading-relaxed mt-1.5 max-w-2xl font-light">
                                 {plat.description}
                               </p>
                             )}
 
-                            {/* Toggle + actions */}
-                            <div className="flex items-center gap-6">
-                              {/* Toggle disponible */}
-                              <label className="flex items-center gap-2 cursor-pointer" onClick={() => toggleDisponible(plat.id, plat.disponible)}>
-                                <div className="relative inline-flex items-center">
-                                  <div className={`w-8 h-4 rounded-full transition-colors duration-200 ${plat.disponible ? 'bg-primary' : 'bg-stone-200'}`}>
-                                    <div className={`absolute top-[2px] left-[2px] w-3 h-3 bg-white rounded-full transition-transform duration-200 ${plat.disponible ? 'translate-x-4' : ''}`} />
-                                  </div>
-                                </div>
-                                <span className={`font-label text-[10px] tracking-widest uppercase ${plat.disponible ? 'text-stone-400' : 'text-red-500'}`}>
+                            {/* Switch Shadcn disponibilité + actions */}
+                            <div className="flex items-center justify-between gap-4 mt-4 pt-3.5 border-t border-black/[0.05]">
+                              <div className="flex items-center gap-2.5">
+                                <Switch
+                                  checked={Boolean(plat.disponible)}
+                                  onCheckedChange={() => toggleDisponible(plat.id, plat.disponible)}
+                                  aria-label={`Disponibilité ${plat.nom}`}
+                                />
+                                <span className={`text-[11px] font-medium uppercase tracking-wider ${plat.disponible ? 'text-[#141413]' : 'text-red-600'}`}>
                                   {plat.disponible ? 'Disponible' : 'Épuisé'}
                                 </span>
-                              </label>
+                              </div>
 
-                              <div className="h-4 w-px bg-stone-100" />
-
-                              {/* Edit + Delete (hover) */}
-                              <div className="flex gap-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                                <button
+                              <div className="flex items-center gap-2">
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  size="iconSm"
                                   onClick={() => ouvrirEdit(plat)}
-                                  className="text-stone-400 hover:text-charcoal transition-colors"
+                                  className="h-8 w-8"
                                   title="Modifier"
                                 >
-                                  <IconEdit />
-                                </button>
-                                <button
+                                  <Pencil className="w-3.5 h-3.5" />
+                                </Button>
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  size="iconSm"
                                   onClick={() => supprimerPlat(plat.id)}
-                                  className="text-stone-400 hover:text-red-500 transition-colors"
+                                  className="h-8 w-8 hover:text-red-600 hover:border-red-200"
                                   title="Supprimer"
                                 >
-                                  <IconDelete />
-                                </button>
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </Button>
                               </div>
                             </div>
                           </div>
-                        </article>
+                        </motion.article>
                       )
                     })}
                   </div>
                 )}
               </>
             ) : (
-              <div className="flex items-center justify-center h-full">
-                <p className="text-stone-300 text-sm italic">Sélectionnez une catégorie</p>
+              <div className="flex items-center justify-center h-64 text-sm text-[#6e6a65]">
+                Sélectionnez une catégorie à gauche.
               </div>
             )}
-          </section>
+          </Card>
         </div>
       )}
 
-      {/* ── Modal ajout / modification plat ── */}
-      {platModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-charcoal/40">
-          <div className="bg-white w-full max-w-lg p-12 relative shadow-2xl">
-            <button
-              onClick={() => setPlatModal(null)}
-              className="absolute top-6 right-6 text-stone-300 hover:text-charcoal transition-colors text-xl leading-none"
-            >
-              ✕
-            </button>
-
-            <h3 className="font-headline text-2xl mb-2">
+      {/* ── Modal Shadcn Dialog : Ajout / Modification d'un plat ── */}
+      <Dialog open={Boolean(platModal)} onOpenChange={(open) => { if (!open) setPlatModal(null) }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
               {platModal === 'add' ? 'Ajouter un plat' : 'Modifier le plat'}
-            </h3>
-            <div className="h-px w-12 bg-primary mb-10" />
+            </DialogTitle>
+            <DialogDescription>
+              Les modifications sont publiées immédiatement sur la carte publique.
+            </DialogDescription>
+          </DialogHeader>
 
-            <form onSubmit={soumettreFormPlat} className="space-y-8">
+          <form onSubmit={soumettreFormPlat} className="space-y-5 mt-2">
+            <div>
+              <Label>Nom du plat *</Label>
+              <Input
+                required
+                placeholder="Ex : Couscous Royal à l'Agneau Confit"
+                value={platForm.nom}
+                onChange={(e) => setPlatForm((p) => ({ ...p, nom: e.target.value }))}
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className={labelClass}>Nom du plat *</label>
-                <input type="text" required className={inputClass}
-                  value={platForm.nom} onChange={(e) => setPlatForm(p => ({ ...p, nom: e.target.value }))} />
-              </div>
-
-              <div className="grid grid-cols-2 gap-8">
-                <div>
-                  <label className={labelClass}>Prix (DZD) *</label>
-                  <input type="number" required min="0" step="1" className={inputClass}
-                    value={platForm.prix} onChange={(e) => setPlatForm(p => ({ ...p, prix: e.target.value }))} />
-                </div>
-                <div>
-                  <label className={labelClass}>Catégorie *</label>
-                  <select required className={inputClass + ' cursor-pointer'}
-                    value={platForm.categorie} onChange={(e) => setPlatForm(p => ({ ...p, categorie: e.target.value }))}>
-                    <option value="">— Choisir —</option>
-                    {categories.map((c) => <option key={c.id} value={c.id}>{c.nom}</option>)}
-                  </select>
-                </div>
+                <Label>Prix (DA) *</Label>
+                <Input
+                  type="number"
+                  required
+                  min="0"
+                  step="1"
+                  placeholder="3800"
+                  value={platForm.prix}
+                  onChange={(e) => setPlatForm((p) => ({ ...p, prix: e.target.value }))}
+                />
               </div>
 
               <div>
-                <label className={labelClass}>Description</label>
-                <textarea rows={3} className={inputClass + ' resize-none'}
-                  value={platForm.description} onChange={(e) => setPlatForm(p => ({ ...p, description: e.target.value }))} />
+                <Label>Catégorie *</Label>
+                <Select
+                  value={platForm.categorie}
+                  onValueChange={(val) => setPlatForm((p) => ({ ...p, categorie: val }))}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Choisir une catégorie" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {categories.map((c) => (
+                      <SelectItem key={c.id} value={c.id}>{c.nom}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
+            </div>
 
-              {/* Photo */}
-              <div>
-                <label className={labelClass}>Photo du plat</label>
-                <div className="flex gap-6 items-start mt-2">
-                  {previewPhoto && (
-                    <div className="w-24 h-24 flex-shrink-0 overflow-hidden bg-[#e9e8e4]">
-                      <img src={previewPhoto} alt="Aperçu" className="w-full h-full object-cover" />
-                    </div>
-                  )}
-                  <label className="flex-1 flex flex-col items-center justify-center border border-dashed border-stone-300 hover:border-primary transition-colors cursor-pointer py-6 px-4 text-center">
-                    <span className="font-label text-[10px] tracking-[0.2em] uppercase text-stone-400">
-                      {fichierPhoto ? fichierPhoto.name : previewPhoto ? 'Remplacer la photo' : 'Choisir une image'}
-                    </span>
-                    <span className="text-[9px] text-stone-300 mt-1">JPG, PNG, WebP — max 5 MB</span>
-                    <input type="file" accept="image/*" className="sr-only" onChange={handlePhotoChange} />
-                  </label>
-                </div>
-              </div>
+            <div>
+              <Label>Description</Label>
+              <Textarea
+                rows={3}
+                placeholder="Ingrédients, cuisson et notes aromatiques…"
+                value={platForm.description}
+                onChange={(e) => setPlatForm((p) => ({ ...p, description: e.target.value }))}
+              />
+            </div>
 
-              <div className="flex items-center gap-3">
-                <label className="flex items-center gap-2 cursor-pointer" onClick={() => setPlatForm(p => ({ ...p, disponible: !p.disponible }))}>
-                  <div className="relative inline-flex items-center">
-                    <div className={`w-8 h-4 rounded-full transition-colors duration-200 ${platForm.disponible ? 'bg-primary' : 'bg-stone-200'}`}>
-                      <div className={`absolute top-[2px] left-[2px] w-3 h-3 bg-white rounded-full transition-transform duration-200 ${platForm.disponible ? 'translate-x-4' : ''}`} />
-                    </div>
+            <div>
+              <Label>Photo du plat</Label>
+              <div className="flex gap-4 items-center">
+                {previewPhoto && (
+                  <div className="w-20 h-20 rounded-2xl flex-shrink-0 overflow-hidden bg-[#ecece9]">
+                    <img src={previewPhoto} alt="Aperçu" className="w-full h-full object-cover" />
                   </div>
-                  <span className="font-label text-[10px] tracking-widest uppercase text-stone-400">
-                    {platForm.disponible ? 'Disponible' : 'Épuisé'}
+                )}
+                <label className="flex-1 flex flex-col items-center justify-center rounded-2xl border border-dashed border-black/15 hover:border-[#141413] bg-[#faf9f7] transition-colors cursor-pointer py-5 px-4 text-center">
+                  <Upload className="w-4 h-4 text-[#845325] mb-1.5" />
+                  <span className="text-xs font-medium text-[#141413]">
+                    {fichierPhoto ? fichierPhoto.name : previewPhoto ? 'Remplacer la photo' : 'Choisir une image'}
                   </span>
+                  <span className="text-[11px] text-[#6e6a65] mt-0.5">JPG, PNG, WebP — max 5 MB</span>
+                  <input type="file" accept="image/*" className="sr-only" onChange={handlePhotoChange} />
                 </label>
               </div>
+            </div>
 
-              {erreurPlat && (
-                <p className="text-red-500 text-xs text-center">{erreurPlat}</p>
-              )}
+            <div className="flex items-center justify-between rounded-2xl bg-[#faf9f7] px-4 py-3 border border-black/[0.05]">
+              <div>
+                <p className="text-xs font-semibold text-[#141413]">Afficher sur la carte</p>
+                <p className="text-[11px] text-[#6e6a65]">
+                  {platForm.disponible ? 'Visible et commandable' : 'Masqué (marqué épuisé)'}
+                </p>
+              </div>
+              <Switch
+                checked={Boolean(platForm.disponible)}
+                onCheckedChange={(checked) => setPlatForm((p) => ({ ...p, disponible: checked }))}
+              />
+            </div>
 
-              <button type="submit"
-                className="w-full bg-primary text-white py-4 font-label text-[11px] tracking-[0.2em] uppercase hover:bg-primary-container transition-colors duration-300">
-                {platModal === 'add' ? 'Enregistrer le plat' : 'Mettre à jour'}
-              </button>
-            </form>
-          </div>
-        </div>
-      )}
+            {erreurPlat && (
+              <p className="text-red-600 text-xs text-center">{erreurPlat}</p>
+            )}
 
+            <Button type="submit" size="lg" className="w-full">
+              {platModal === 'add' ? 'Enregistrer le plat' : 'Mettre à jour'}
+            </Button>
+          </form>
+        </DialogContent>
+      </Dialog>
     </AdminLayout>
   )
 }
