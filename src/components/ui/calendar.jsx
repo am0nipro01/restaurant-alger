@@ -22,7 +22,7 @@ export function Calendar({
         months: 'relative flex flex-col sm:flex-row gap-4',
         month: 'space-y-3',
         month_caption: 'flex h-9 items-center justify-center px-9',
-        caption_label: 'font-editorial text-xl font-medium capitalize text-[#141413] leading-none',
+        caption_label: 'font-editorial text-xl font-medium capitalize text-[#141413] leading-none whitespace-nowrap',
         nav: 'absolute inset-x-0 top-0 h-9 flex items-center justify-between pointer-events-none z-10',
         button_previous:
           'pointer-events-auto h-9 w-9 rounded-full border-0 bg-transparent flex items-center justify-center text-[#141413]/75 hover:text-[#141413] hover:bg-[#ecece9] transition-colors cursor-pointer focus:outline-none',

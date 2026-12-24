@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { motion } from 'motion/react'
-import { CheckCircle2, Sparkles, Users } from 'lucide-react'
+import { CheckCircle2, Sparkles } from 'lucide-react'
 import { genererCreneaux, verifierCapacite, creerReservation } from '../../lib/reservations'
 import { MEDIA } from '../../lib/media'
 import PublicLayout from '../../components/layout/PublicLayout'
@@ -10,15 +10,7 @@ import PageSEO from '../../components/seo/PageSEO'
 import { Button } from '../../components/ui/button'
 import { Badge } from '../../components/ui/badge'
 import { Input, Label, Textarea } from '../../components/ui/input'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '../../components/ui/select'
-import { DatePicker } from '../../components/ui/date-picker'
-import { TimePicker } from '../../components/ui/time-picker'
+import { BookingPillBar } from '../../components/booking/BookingPillBar'
 import {
   EASE_LUXURY,
   RevealSection,
@@ -171,56 +163,24 @@ export default function Reservation() {
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-8">
-            {/* Bloc Date, Horaire & Couverts — Shadcn DatePicker, TimePicker & Select */}
-            <div className="rounded-[24px] bg-[#ecece9]/70 p-5 sm:p-6">
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-                <div>
-                  <Label>{t('reservation.date')}</Label>
-                  <DatePicker
-                    value={form.date}
-                    onChange={(val) => setForm((prev) => ({ ...prev, date: val }))}
-                    minDate={aujourdhui}
-                    lang={i18n.language}
-                    placeholder="Sélectionner une date"
-                    className="bg-white"
-                  />
-                </div>
-
-                <div>
-                  <Label>{t('reservation.heure')}</Label>
-                  <TimePicker
-                    value={form.heure}
-                    onChange={(val) => setForm((prev) => ({ ...prev, heure: val }))}
-                    slots={creneaux}
-                    placeholder={t('reservation.heure_placeholder')}
-                    className="bg-white"
-                  />
-                </div>
-
-                <div>
-                  <Label>{t('reservation.nb_personnes')}</Label>
-                  <Select
-                    value={String(form.nb_personnes)}
-                    onValueChange={(val) =>
-                      setForm((prev) => ({ ...prev, nb_personnes: Number(val) }))
-                    }
-                  >
-                    <SelectTrigger className="bg-white">
-                      <span className="flex items-center gap-2.5 truncate">
-                        <Users className="h-4 w-4 shrink-0 text-[#845325]" />
-                        <SelectValue />
-                      </span>
-                    </SelectTrigger>
-                    <SelectContent>
-                      {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => (
-                        <SelectItem key={n} value={String(n)}>
-                          {n} {n > 1 ? t('reservation.personnes') : t('reservation.personne')}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
+            {/* Barre pilule Date / Service / Couverts — identique au Hero */}
+            <div className="relative z-30">
+              <BookingPillBar
+                showExperience={false}
+                date={form.date}
+                onDateChange={(val) => setForm((prev) => ({ ...prev, date: val }))}
+                minDate={aujourdhui}
+                datePlaceholder={t('reservation.date')}
+                heure={form.heure}
+                onHeureChange={(val) => setForm((prev) => ({ ...prev, heure: val }))}
+                timeSlots={creneaux}
+                timePlaceholder={t('reservation.heure')}
+                couverts={form.nb_personnes}
+                onCouvertsChange={(val) => setForm((prev) => ({ ...prev, nb_personnes: val }))}
+                guestSingular={t('reservation.personne')}
+                guestPlural={t('reservation.personnes')}
+                lang={i18n.language}
+              />
             </div>
 
             {/* Coordonnées de l'invité */}

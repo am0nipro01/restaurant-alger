@@ -46,17 +46,24 @@ export function DatePicker({
           type="button"
           className={cn(
             bare
-              ? 'flex w-full items-center justify-between gap-2 bg-transparent p-0 text-start text-[13px] font-semibold text-[#141413] focus:outline-none cursor-pointer'
-              : 'flex h-12 w-full items-center justify-between gap-2 rounded-2xl border border-[#141413]/12 bg-[#faf9f7] px-4 py-2 text-start text-sm transition-all duration-200 hover:border-[#141413]/25 focus:border-[#141413]/45 focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#141413]/5 cursor-pointer',
-            !selected && 'text-[#6e6a65] font-normal',
+              ? 'flex w-full items-center justify-between gap-2 bg-transparent p-0 text-start text-[14px] font-normal text-[#2b2a28] focus:outline-none cursor-pointer'
+              : 'flex h-12 w-full items-center justify-between gap-2 rounded-[14px] border border-[#e2e1dd] bg-white px-4 py-2 text-start text-[14px] text-[#2b2a28] transition-all duration-200 hover:border-[#c9c7c1] focus:border-[#b8b5ae] focus:outline-none cursor-pointer',
+            !bare && open && 'rounded-b-none border-b-transparent',
+            !selected && 'text-[#6e6a65]',
             className
           )}
         >
           <span className="flex items-center gap-2.5 truncate capitalize">
-            {!bare && <CalendarIcon className="h-4 w-4 shrink-0 text-[#845325]" />}
+            {!bare && <CalendarIcon className="h-4 w-4 shrink-0 text-[#6e6a65]" strokeWidth={1.6} />}
             <span className="truncate">{displayValue}</span>
           </span>
-          <ChevronDown className="h-4 w-4 shrink-0 text-[#6e6a65]" />
+          <ChevronDown
+            className={cn(
+              'h-4 w-4 shrink-0 text-[#141413]/75 transition-transform duration-200',
+              open && 'rotate-180'
+            )}
+            strokeWidth={1.8}
+          />
         </button>
       </PopoverTrigger>
       <PopoverContent align={align} className="w-auto p-3.5">

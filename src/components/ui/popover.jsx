@@ -7,14 +7,14 @@ const PopoverTrigger = PopoverPrimitive.Trigger
 const PopoverAnchor = PopoverPrimitive.Anchor
 
 const PopoverContent = React.forwardRef(
-  ({ className, align = 'start', sideOffset = 8, ...props }, ref) => (
+  ({ className, align = 'start', sideOffset = 0, ...props }, ref) => (
     <PopoverPrimitive.Portal>
       <PopoverPrimitive.Content
         ref={ref}
         align={align}
         sideOffset={sideOffset}
         className={cn(
-          'z-[100] w-auto rounded-[24px] border border-black/[0.08] bg-white p-4 text-[#141413] shadow-[0_24px_60px_rgba(20,18,16,0.16)] outline-none',
+          'z-[100] w-auto rounded-t-none rounded-b-[16px] border border-t-0 border-[#e2e1dd] bg-white p-4 text-[#141413] shadow-[0_14px_34px_rgba(20,18,16,0.10)] outline-none',
           className
         )}
         {...props}
